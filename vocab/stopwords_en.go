@@ -4,8 +4,7 @@
 
 package vocab
 
-// enStopWords holds 326 English stop words. All entries are lower-case;
-// callers must lowercase the lookup key (IsStopEN does so).
+// enStopWords holds 326 English stop words. All entries are lower-case.
 var enStopWords = map[string]struct{}{
 	"'d":           {},
 	"'ll":          {},

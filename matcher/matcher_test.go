@@ -254,6 +254,24 @@ func TestMatcher_LikeNum(t *testing.T) {
 	require.Equal(t, 2, hits[2].Start)
 }
 
+func TestMatcher_LikeNum_SwedishVocabulary(t *testing.T) {
+	v, err := vocab.NewVocabForLanguage("sv")
+	require.NoError(t, err)
+	d := &doc.Doc{Vocab: v, Tokens: []doc.Token{
+		{Text: "två"},
+		{Text: "1.000"},
+		{Text: "twenty"},
+	}}
+
+	m := New(v)
+	require.NoError(t, m.Add("NUM", []TokenSpec{{LikeNum: 1}}))
+	hits := m.Matches(d)
+	require.Equal(t, []Match{
+		{Key: "NUM", Start: 0, End: 1},
+		{Key: "NUM", Start: 1, End: 2},
+	}, hits)
+}
+
 // TestMatcher_IsSpace — IS_SPACE tri-state.
 func TestMatcher_IsSpace(t *testing.T) {
 	v := vocab.NewVocab()

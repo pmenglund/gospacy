@@ -1,0 +1,498 @@
+{
+  "cases": [
+    {
+      "text": "",
+      "tokens": []
+    },
+    {
+      "text": "Svenska är ett nordiskt språk.",
+      "tokens": [
+        {
+          "orth": "Svenska",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "är",
+          "idx": 8,
+          "ws": true
+        },
+        {
+          "orth": "ett",
+          "idx": 11,
+          "ws": true
+        },
+        {
+          "orth": "nordiskt",
+          "idx": 15,
+          "ws": true
+        },
+        {
+          "orth": "språk",
+          "idx": 24,
+          "ws": false
+        },
+        {
+          "orth": ".",
+          "idx": 29,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "Jag träffade bl.a. Åsa i går.",
+      "tokens": [
+        {
+          "orth": "Jag",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "träffade",
+          "idx": 4,
+          "ws": true
+        },
+        {
+          "orth": "bl.a.",
+          "idx": 13,
+          "ws": true
+        },
+        {
+          "orth": "Åsa",
+          "idx": 19,
+          "ws": true
+        },
+        {
+          "orth": "i",
+          "idx": 23,
+          "ws": true
+        },
+        {
+          "orth": "går",
+          "idx": 25,
+          "ws": false
+        },
+        {
+          "orth": ".",
+          "idx": 28,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "Fattaru vad jag menar?",
+      "tokens": [
+        {
+          "orth": "Fattar",
+          "idx": 0,
+          "ws": false
+        },
+        {
+          "orth": "u",
+          "idx": 6,
+          "ws": true
+        },
+        {
+          "orth": "vad",
+          "idx": 8,
+          "ws": true
+        },
+        {
+          "orth": "jag",
+          "idx": 12,
+          "ws": true
+        },
+        {
+          "orth": "menar",
+          "idx": 16,
+          "ws": false
+        },
+        {
+          "orth": "?",
+          "idx": 21,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "Han springer i 12 m/s.",
+      "tokens": [
+        {
+          "orth": "Han",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "springer",
+          "idx": 4,
+          "ws": true
+        },
+        {
+          "orth": "i",
+          "idx": 13,
+          "ws": true
+        },
+        {
+          "orth": "12",
+          "idx": 15,
+          "ws": true
+        },
+        {
+          "orth": "m/s",
+          "idx": 18,
+          "ws": false
+        },
+        {
+          "orth": ".",
+          "idx": 21,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "Mötet börjar kl. 08.30.",
+      "tokens": [
+        {
+          "orth": "Mötet",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "börjar",
+          "idx": 6,
+          "ws": true
+        },
+        {
+          "orth": "kl.",
+          "idx": 13,
+          "ws": true
+        },
+        {
+          "orth": "08.30",
+          "idx": 17,
+          "ws": false
+        },
+        {
+          "orth": ".",
+          "idx": 22,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "Besök https://www.sprakbanken.gu.se/ i dag.",
+      "tokens": [
+        {
+          "orth": "Besök",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "https://www.sprakbanken.gu.se/",
+          "idx": 6,
+          "ws": true
+        },
+        {
+          "orth": "i",
+          "idx": 37,
+          "ws": true
+        },
+        {
+          "orth": "dag",
+          "idx": 39,
+          "ws": false
+        },
+        {
+          "orth": ".",
+          "idx": 42,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "E-post: namn@example.se.",
+      "tokens": [
+        {
+          "orth": "E-post",
+          "idx": 0,
+          "ws": false
+        },
+        {
+          "orth": ":",
+          "idx": 6,
+          "ws": true
+        },
+        {
+          "orth": "namn@example.se",
+          "idx": 8,
+          "ws": false
+        },
+        {
+          "orth": ".",
+          "idx": 23,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "(hej!) – sa hon.",
+      "tokens": [
+        {
+          "orth": "(",
+          "idx": 0,
+          "ws": false
+        },
+        {
+          "orth": "hej",
+          "idx": 1,
+          "ws": false
+        },
+        {
+          "orth": "!",
+          "idx": 4,
+          "ws": false
+        },
+        {
+          "orth": ")",
+          "idx": 5,
+          "ws": true
+        },
+        {
+          "orth": "–",
+          "idx": 7,
+          "ws": true
+        },
+        {
+          "orth": "sa",
+          "idx": 9,
+          "ws": true
+        },
+        {
+          "orth": "hon",
+          "idx": 12,
+          "ws": false
+        },
+        {
+          "orth": ".",
+          "idx": 15,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "1+1=2",
+      "tokens": [
+        {
+          "orth": "1+1=2",
+          "idx": 0,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "50 %",
+      "tokens": [
+        {
+          "orth": "50",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "%",
+          "idx": 3,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "Vad?!",
+      "tokens": [
+        {
+          "orth": "Vad",
+          "idx": 0,
+          "ws": false
+        },
+        {
+          "orth": "?",
+          "idx": 3,
+          "ws": false
+        },
+        {
+          "orth": "!",
+          "idx": 4,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "väl-känd fråga",
+      "tokens": [
+        {
+          "orth": "väl-känd",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "fråga",
+          "idx": 9,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "1999–2024",
+      "tokens": [
+        {
+          "orth": "1999–2024",
+          "idx": 0,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "å ä ö Å Ä Ö",
+      "tokens": [
+        {
+          "orth": "å",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "ä",
+          "idx": 2,
+          "ws": true
+        },
+        {
+          "orth": "ö",
+          "idx": 4,
+          "ws": true
+        },
+        {
+          "orth": "Å",
+          "idx": 6,
+          "ws": true
+        },
+        {
+          "orth": "Ä",
+          "idx": 8,
+          "ws": true
+        },
+        {
+          "orth": "Ö",
+          "idx": 10,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "    inledande blanksteg",
+      "tokens": [
+        {
+          "orth": "    ",
+          "idx": 0,
+          "ws": false
+        },
+        {
+          "orth": "inledande",
+          "idx": 4,
+          "ws": true
+        },
+        {
+          "orth": "blanksteg",
+          "idx": 14,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "avslutande blanksteg    ",
+      "tokens": [
+        {
+          "orth": "avslutande",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "blanksteg",
+          "idx": 11,
+          "ws": true
+        },
+        {
+          "orth": "   ",
+          "idx": 21,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "flera   blanksteg",
+      "tokens": [
+        {
+          "orth": "flera",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "  ",
+          "idx": 6,
+          "ws": false
+        },
+        {
+          "orth": "blanksteg",
+          "idx": 8,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "\tTabb\t",
+      "tokens": [
+        {
+          "orth": "\t",
+          "idx": 0,
+          "ws": false
+        },
+        {
+          "orth": "Tabb",
+          "idx": 1,
+          "ws": false
+        },
+        {
+          "orth": "\t",
+          "idx": 5,
+          "ws": false
+        }
+      ]
+    },
+    {
+      "text": "Första raden\nAndra raden",
+      "tokens": [
+        {
+          "orth": "Första",
+          "idx": 0,
+          "ws": true
+        },
+        {
+          "orth": "raden",
+          "idx": 7,
+          "ws": false
+        },
+        {
+          "orth": "\n",
+          "idx": 12,
+          "ws": false
+        },
+        {
+          "orth": "Andra",
+          "idx": 13,
+          "ws": true
+        },
+        {
+          "orth": "raden",
+          "idx": 19,
+          "ws": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,33 @@
 # gospacy changelog
 
+## Unreleased — Swedish inference support
+
+### Added
+
+- Official `sv_core_news_sm`, `sv_core_news_md`, and `sv_core_news_lg` 3.8.0
+  inference support, including Swedish tokenizer exceptions and punctuation,
+  stop words, `LIKE_NUM`, and noun chunks.
+- Swedish morphologizer inference and trainable edit-tree lemmatization. The
+  bundle runner now follows configured `nlp.pipeline` order and shares tok2vec
+  output with listener-based components.
+- spaCy-compatible Floret subword-vector lookup for the Swedish md/lg bundles,
+  including rune-based ngrams and MurmurHash3 x64 128 bucket selection.
+- Language-aware vocabulary construction and cloning while keeping existing
+  English constructors and bundle method signatures compatible.
+- Collision-free Swedish reference fixtures (`_sv`, `_sv_md`, `_sv_lg`), a
+  checksum-pinned model downloader, a Swedish tokenizer corpus differential,
+  and sm/md/lg CI matrix coverage.
+
+### Compatibility
+
+- Swedish fixtures require exact Python spaCy 3.8.14 parity for token text and
+  offsets, Tag, POS, Morph, Lemma, Head, Dep, SentStart, EntIOB, and EntType.
+- English sm/md/lg fixture names and expected annotations are unchanged.
+- The Talbanken tokenizer differential matches 6,026/6,026 sentences (100%).
+- Model bundles and corpora remain untracked. The Swedish bundles and derived
+  Swedish fixture outputs are attributed under CC BY-SA 4.0 in
+  `testdata/ATTRIBUTION.md`.
+
 ## v3.8.14-port.2 (v0.2.1-alpha) — 2026-05-26 (Matcher Tier 1 — equality-only)
 
 Adds a public `matcher` package mirroring `spacy.matcher.Matcher` for

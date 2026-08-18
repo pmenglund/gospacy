@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"id": "sv01", "text": "Svenska är ett nordiskt språk."},
+    {"id": "sv02", "text": "Den snabba bruna räven hoppar över den lata hunden."},
+    {"id": "sv03", "text": "Jag tycker inte om gröna ägg och skinka."},
+    {"id": "sv04", "text": "Apple planerar att köpa ett svenskt företag för 1 miljard kronor."},
+    {"id": "sv05", "text": "Gå inte till USA i dag!"},
+    {"id": "sv06", "text": "Katten satt på mattan."},
+    {"id": "sv07", "text": "Anna sprang snabbare än Erik gjorde."},
+    {"id": "sv08", "text": "Barnen läser böcker på biblioteket."},
+    {"id": "sv09", "text": "Han bor bl.a. i Stockholm och arbetar på KTH."},
+    {"id": "sv10", "text": "Besök https://www.sprakbanken.gu.se/ för mer information."}
+  ]
+}

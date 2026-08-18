@@ -1,7 +1,7 @@
 # Example: load-spacy-bundle
 
-Loads a `.spacy` model directory and prints what gospacy understands of it:
-language, pipeline, tokenizer output for a sample sentence, and per-pipe status.
+Loads a supported English or Swedish `.spacy` model directory and prints its
+language, configured pipeline, token annotations, and per-pipe status.
 
 ## Running
 
@@ -10,12 +10,16 @@ Download a model (one-time, via the testharness):
 ```bash
 make bootstrap-ref
 make download-assets
+# Or: make download-assets-sv
 ```
 
 Then build and run:
 
 ```bash
 go run ./examples/load-spacy-bundle ./testdata/models/en_core_web_sm
+
+go run ./examples/load-spacy-bundle ./testdata/models/sv_core_news_sm \
+  'Svenska är ett nordiskt språk.'
 ```
 
 Expected output (excerpt):
@@ -32,16 +36,18 @@ Pipe("Hello world. Don't go to the U.S.A. today!"):
   ...
 ```
 
-Pipes loaded: tok2vec, tagger, parser, attribute_ruler, lemmatizer.
-Pipes skipped: senter (disabled in `nlp.disabled`), ner (out of scope — see
-NOT_YET_PORTED.md).
+For the Swedish bundles, the active pipeline is tok2vec, tagger,
+morphologizer, parser, trainable lemmatizer, attribute ruler, and NER. Only
+`senter` is normally skipped because the official config lists it in
+`nlp.disabled`.
 
 ## What this demonstrates
 
-- gospacy reads a Python-trained `.spacy` bundle from disk.
-- The tokenizer produces Python-matching token streams (verified by the 10k-corpus test).
-- The full pipeline — tokenizer + tagger + parser + attribute_ruler + lemmatizer
-  — runs end-to-end with 100% Tag/POS/Morph/Lemma/Head/Dep match on the 8
-  fixture sentences. See `CHANGELOG.md` v0.0.5-alpha for the per-attribute
-  breakdown.
-- `ner` and `senter` remain skipped; `NOT_YET_PORTED.md` explains why.
+- gospacy reads a Python-trained `.spacy` bundle from disk without Python at
+  runtime.
+- Tokenization, offsets, Tag, POS, Morph, Lemma, Head, Dep, SentStart, EntIOB,
+  and EntType are checked against exact Python fixtures for every supported
+  model size.
+- The Swedish trainable edit-tree lemmatizer and morphologizer load from the
+  official serialized component data.
+- Disabled `senter` remains skipped; the parser supplies sentence boundaries.

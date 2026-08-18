@@ -2,7 +2,7 @@
 
 Output: testdata/golden/attribute_ruler{_suffix}.json — keyed by case id.
 
-Set GOSPACY_MODEL=en_core_web_md (or en_core_web_lg) for md/lg variants.
+Set GOSPACY_MODEL to any supported English or Swedish sm/md/lg bundle.
 """
 
 from __future__ import annotations
@@ -13,16 +13,19 @@ import sys
 
 import spacy
 
-from common import MODEL_PATH, golden_suffix
+from common import MODEL_PATH, download_target, golden_suffix, pipeline_cases_path
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-CASES = REPO / "testharness" / "pipeline_cases.json"
+CASES = pipeline_cases_path()
 OUT = REPO / "testdata" / "golden" / f"attribute_ruler{golden_suffix()}.json"
 
 
 def main() -> int:
     if not MODEL_PATH.exists():
-        print(f"model not present at {MODEL_PATH}; run make download-assets", file=sys.stderr)
+        print(
+            f"model not present at {MODEL_PATH}; run make {download_target()}",
+            file=sys.stderr,
+        )
         return 1
     nlp = spacy.load(str(MODEL_PATH))
     with CASES.open("r", encoding="utf-8") as f:

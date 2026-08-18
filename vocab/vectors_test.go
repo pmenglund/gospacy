@@ -6,7 +6,52 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"github.com/vmihailenco/msgpack/v5"
 )
+
+func TestVectorsDecodeKey2RowStreamingAndBounds(t *testing.T) {
+	v := &Vectors{}
+	payload, err := msgpack.Marshal(map[uint64]int64{10: 2, 20: 4})
+	require.NoError(t, err)
+	require.NoError(t, v.decodeKey2Row(payload))
+	require.Equal(t, map[uint64]int{10: 2, 20: 4}, v.key2row)
+
+	oversized := []byte{0xdf, 0xff, 0xff, 0xff, 0xff}
+	err = v.decodeKey2Row(oversized)
+	require.ErrorContains(t, err, "entry count")
+	require.ErrorContains(t, err, "exceeds limit")
+}
+
+func TestLoadVectorsDirRejectsOversizedAndNonRegularFiles(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		file  string
+		limit int64
+	}{
+		{"vectors", "vectors", maxVectorsFileBytes},
+		{"key2row", "key2row", maxKey2RowFileBytes},
+		{"config", "vectors.cfg", maxVectorsConfigSize},
+	} {
+		t.Run("oversized_"+tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, tt.file)
+			file, err := os.Create(path)
+			require.NoError(t, err)
+			require.NoError(t, file.Truncate(tt.limit+1), "sparse truncate must not materialize file contents")
+			require.NoError(t, file.Close())
+
+			_, err = LoadVectorsDir(dir)
+			require.ErrorContains(t, err, "exceeds limit")
+		})
+	}
+
+	t.Run("non_regular", func(t *testing.T) {
+		dir := t.TempDir()
+		require.NoError(t, os.Mkdir(filepath.Join(dir, "vectors"), 0o755))
+		_, err := LoadVectorsDir(dir)
+		require.ErrorContains(t, err, "is not a regular file")
+	})
+}
 
 func TestVectors_EmptyLoadsCleanly(t *testing.T) {
 	// en_core_web_sm has no word vectors but DOES have a vectors file and a

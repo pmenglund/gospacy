@@ -3,6 +3,8 @@ package vocab
 import (
 	"strings"
 	"unicode"
+
+	"github.com/bioshock/gospacy/v3/internal/lexflags"
 )
 
 // Lexeme holds per-string lexical attributes. Equivalent to spaCy's Cython
@@ -38,6 +40,10 @@ const (
 // NewLexeme computes lexical attributes for str, interns the relevant
 // substrings into the StringStore, and returns a populated Lexeme.
 func NewLexeme(s *StringStore, str string) *Lexeme {
+	return newLexeme(s, str, lexflags.LikeNum(str))
+}
+
+func newLexeme(s *StringStore, str string, likeNum bool) *Lexeme {
 	lex := &Lexeme{
 		Orth:   s.Add(str),
 		Prefix: s.Add(prefixOf(str, defaultPrefixLen)),
@@ -53,7 +59,7 @@ func NewLexeme(s *StringStore, str string) *Lexeme {
 	lex.IsUpper = isAllUpperLetters(str)
 	lex.IsTitle = isTitleCase(str)
 	lex.IsASCII = isAllASCII(str)
-	lex.LikeNum = isAllDigit(str) // minimal port; full like_num handles "ten", "1.5", "1,000"
+	lex.LikeNum = likeNum
 	return lex
 }
 

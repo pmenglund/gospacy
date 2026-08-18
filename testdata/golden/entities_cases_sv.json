@@ -1,0 +1,412 @@
+{
+  "sv01": [
+    {
+      "text": "Svenska",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "är",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "ett",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "nordiskt",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "språk",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv02": [
+    {
+      "text": "Den",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "snabba",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "bruna",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "räven",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "hoppar",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "över",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "den",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "lata",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "hunden",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv03": [
+    {
+      "text": "Jag",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "tycker",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "inte",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "om",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "gröna",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "ägg",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "och",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "skinka",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv04": [
+    {
+      "text": "Apple",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "planerar",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "att",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "köpa",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "ett",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "svenskt",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "företag",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "för",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "1",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "miljard",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "kronor",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv05": [
+    {
+      "text": "Gå",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "inte",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "till",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "USA",
+      "ent_iob": "B",
+      "ent_type": "LOC"
+    },
+    {
+      "text": "i",
+      "ent_iob": "B",
+      "ent_type": "TME"
+    },
+    {
+      "text": "dag",
+      "ent_iob": "I",
+      "ent_type": "TME"
+    },
+    {
+      "text": "!",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv06": [
+    {
+      "text": "Katten",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "satt",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "på",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "mattan",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv07": [
+    {
+      "text": "Anna",
+      "ent_iob": "B",
+      "ent_type": "PRS"
+    },
+    {
+      "text": "sprang",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "snabbare",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "än",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "Erik",
+      "ent_iob": "B",
+      "ent_type": "PRS"
+    },
+    {
+      "text": "gjorde",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv08": [
+    {
+      "text": "Barnen",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "läser",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "böcker",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "på",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "biblioteket",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv09": [
+    {
+      "text": "Han",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "bor",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "bl.a.",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "i",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "Stockholm",
+      "ent_iob": "B",
+      "ent_type": "LOC"
+    },
+    {
+      "text": "och",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "arbetar",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "på",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "KTH",
+      "ent_iob": "B",
+      "ent_type": "ORG"
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ],
+  "sv10": [
+    {
+      "text": "Besök",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "https://www.sprakbanken.gu.se/",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "för",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "mer",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": "information",
+      "ent_iob": "O",
+      "ent_type": ""
+    },
+    {
+      "text": ".",
+      "ent_iob": "O",
+      "ent_type": ""
+    }
+  ]
+}

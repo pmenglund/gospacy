@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: go test (pure-Go)
@@ -13,8 +16,8 @@ jobs:
       matrix:
         go-version: ["1.23.x"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: ${{ matrix.go-version }}
       - run: go build ./...
@@ -26,11 +29,11 @@ jobs:
     name: golangci-lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: "1.23.x"
-      - uses: golangci/golangci-lint-action@v6
+      - uses: golangci/golangci-lint-action@55c2c1448f86e01eaae002a5a3a9624417608d84 # v6
         with:
           # Pinned to v1 because .golangci.yml uses the v1 schema
           # (disable-all + enable list). v2 (released Mar 2025) changed
@@ -41,18 +44,18 @@ jobs:
     name: diff-test smoke (Python ref + Go)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: "1.23.x"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
       - name: cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('testharness/requirements-ref.txt') }}
+          key: ${{ runner.os }}-pip-${{ hashFiles('testharness/requirements-ref.txt', 'testharness/requirements-ref.lock.txt') }}
       - name: bootstrap ref env
         run: make bootstrap-ref
       - name: download assets
@@ -71,4 +74,84 @@ jobs:
       # ones (small floating-point churn in metrics is expected); just confirm
       # `go test` still passes after regeneration.
       - name: go test
+        run: go test ./...
+
+  swedish-tokenizer:
+    name: Swedish tokenizer parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.23.x"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: cache pip
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('testharness/requirements-ref.txt', 'testharness/requirements-ref.lock.txt') }}
+      - name: bootstrap ref env
+        run: make bootstrap-ref
+      - name: regenerate pinned language tables
+        run: make generate-language-data
+      - name: verify committed language tables
+        run: |
+          git diff --exit-code -- lang/en/exceptions_gen.go lang/sv/exceptions_gen.go lang/sv/punctuation_gen.go vocab/stopwords_en.go vocab/stopwords_sv.go
+          test -z "$(git status --porcelain --untracked-files=all -- lang/en/exceptions_gen.go lang/sv/exceptions_gen.go lang/sv/punctuation_gen.go vocab/stopwords_en.go vocab/stopwords_sv.go)"
+      - name: download pinned Swedish corpus
+        run: GOSPACY_MODEL=corpus-only make download-assets-sv
+      - name: regenerate language fixtures and tokenizer corpus
+        run: |
+          GOSPACY_MODEL=sv_core_news_sm testharness/.venv/bin/python testharness/dump_tokenizer.py
+          testharness/.venv/bin/python testharness/dump_sv_lex_attrs.py
+          testharness/.venv/bin/python testharness/build_tokenizer_corpus_sv.py
+          testharness/.venv/bin/python testharness/dump_tokenizer_corpus_sv.py
+      - name: verify committed language fixtures
+        run: |
+          git diff --exit-code -- testdata/golden/tokenizer_cases_sv.json testdata/golden/lex_attrs_sv.json
+          test -z "$(git status --porcelain --untracked-files=all -- testdata/golden/tokenizer_cases_sv.json testdata/golden/lex_attrs_sv.json)"
+      - name: verify tokenizer agreement
+        run: go test ./tokenizer/...
+
+  swedish-model-parity:
+    name: Swedish model parity (${{ matrix.model }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - sv_core_news_sm
+          - sv_core_news_md
+          - sv_core_news_lg
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.23.x"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: cache pip
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('testharness/requirements-ref.txt', 'testharness/requirements-ref.lock.txt') }}
+      - name: cache Swedish model
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: testdata/models/${{ matrix.model }}
+          key: ${{ runner.os }}-${{ matrix.model }}-${{ hashFiles('testharness/download_assets_sv.sh') }}
+      - name: bootstrap ref env
+        run: make bootstrap-ref
+      - name: download checksum-pinned model
+        run: GOSPACY_MODEL=${{ matrix.model }} GOSPACY_MODELS_ONLY=1 make download-assets-sv
+      - name: regenerate exact inference fixtures
+        run: GOSPACY_MODEL=${{ matrix.model }} make diff-test-model
+      - name: verify committed fixtures
+        run: |
+          git diff --exit-code -- testdata/golden
+          test -z "$(git status --porcelain --untracked-files=all -- testdata/golden)"
+      - name: run Go parity tests
         run: go test ./...

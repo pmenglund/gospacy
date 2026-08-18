@@ -1,0 +1,412 @@
+{
+  "sv01": [
+    {
+      "text": "Svenska",
+      "tag": "NN|UTR|SIN|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "är",
+      "tag": "VB|PRS|AKT",
+      "pos": "AUX"
+    },
+    {
+      "text": "ett",
+      "tag": "DT|NEU|SIN|IND",
+      "pos": "DET"
+    },
+    {
+      "text": "nordiskt",
+      "tag": "JJ|POS|NEU|SIN|IND|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "språk",
+      "tag": "NN|NEU|SIN|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv02": [
+    {
+      "text": "Den",
+      "tag": "DT|UTR|SIN|DEF",
+      "pos": "DET"
+    },
+    {
+      "text": "snabba",
+      "tag": "JJ|POS|UTR/NEU|SIN|DEF|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "bruna",
+      "tag": "JJ|POS|UTR/NEU|PLU|IND/DEF|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "räven",
+      "tag": "NN|UTR|SIN|DEF|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "hoppar",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "över",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "den",
+      "tag": "DT|UTR|SIN|DEF",
+      "pos": "DET"
+    },
+    {
+      "text": "lata",
+      "tag": "JJ|POS|UTR/NEU|SIN|DEF|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "hunden",
+      "tag": "NN|UTR|SIN|DEF|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv03": [
+    {
+      "text": "Jag",
+      "tag": "PN|UTR|SIN|DEF|SUB",
+      "pos": "PRON"
+    },
+    {
+      "text": "tycker",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "inte",
+      "tag": "AB",
+      "pos": "PART"
+    },
+    {
+      "text": "om",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "gröna",
+      "tag": "JJ|POS|UTR/NEU|PLU|IND/DEF|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "ägg",
+      "tag": "NN|NEU|PLU|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "och",
+      "tag": "KN",
+      "pos": "CCONJ"
+    },
+    {
+      "text": "skinka",
+      "tag": "NN|UTR|SIN|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv04": [
+    {
+      "text": "Apple",
+      "tag": "PM|NOM",
+      "pos": "PROPN"
+    },
+    {
+      "text": "planerar",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "att",
+      "tag": "IE",
+      "pos": "PART"
+    },
+    {
+      "text": "köpa",
+      "tag": "VB|INF|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "ett",
+      "tag": "DT|NEU|SIN|IND",
+      "pos": "DET"
+    },
+    {
+      "text": "svenskt",
+      "tag": "JJ|POS|NEU|SIN|IND|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "företag",
+      "tag": "NN|NEU|SIN|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "för",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "1",
+      "tag": "RG|NOM",
+      "pos": "NUM"
+    },
+    {
+      "text": "miljard",
+      "tag": "NN|UTR|PLU|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "kronor",
+      "tag": "NN|UTR|PLU|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv05": [
+    {
+      "text": "Gå",
+      "tag": "VB|IMP|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "inte",
+      "tag": "AB",
+      "pos": "PART"
+    },
+    {
+      "text": "till",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "USA",
+      "tag": "PM|NOM",
+      "pos": "PROPN"
+    },
+    {
+      "text": "i",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "dag",
+      "tag": "NN|UTR|SIN|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "!",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv06": [
+    {
+      "text": "Katten",
+      "tag": "NN|UTR|SIN|DEF|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "satt",
+      "tag": "VB|PRT|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "på",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "mattan",
+      "tag": "NN|UTR|SIN|DEF|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv07": [
+    {
+      "text": "Anna",
+      "tag": "PM|NOM",
+      "pos": "PROPN"
+    },
+    {
+      "text": "sprang",
+      "tag": "VB|PRT|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "snabbare",
+      "tag": "JJ|KOM|UTR/NEU|SIN/PLU|IND/DEF|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "än",
+      "tag": "KN",
+      "pos": "SCONJ"
+    },
+    {
+      "text": "Erik",
+      "tag": "PM|NOM",
+      "pos": "PROPN"
+    },
+    {
+      "text": "gjorde",
+      "tag": "VB|PRT|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv08": [
+    {
+      "text": "Barnen",
+      "tag": "NN|NEU|PLU|DEF|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "läser",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "böcker",
+      "tag": "NN|UTR|PLU|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "på",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "biblioteket",
+      "tag": "NN|NEU|SIN|DEF|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv09": [
+    {
+      "text": "Han",
+      "tag": "PN|UTR|SIN|DEF|SUB",
+      "pos": "PRON"
+    },
+    {
+      "text": "bor",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "bl.a.",
+      "tag": "AB|AN",
+      "pos": "ADV"
+    },
+    {
+      "text": "i",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "Stockholm",
+      "tag": "PM|NOM",
+      "pos": "PROPN"
+    },
+    {
+      "text": "och",
+      "tag": "KN",
+      "pos": "CCONJ"
+    },
+    {
+      "text": "arbetar",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB"
+    },
+    {
+      "text": "på",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "KTH",
+      "tag": "PM|NOM",
+      "pos": "PROPN"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv10": [
+    {
+      "text": "Besök",
+      "tag": "NN|NEU|SIN|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": "https://www.sprakbanken.gu.se/",
+      "tag": "JJ|POS|UTR/NEU|PLU|IND/DEF|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "för",
+      "tag": "PP",
+      "pos": "ADP"
+    },
+    {
+      "text": "mer",
+      "tag": "JJ|KOM|UTR/NEU|SIN/PLU|IND/DEF|NOM",
+      "pos": "ADJ"
+    },
+    {
+      "text": "information",
+      "tag": "NN|UTR|SIN|IND|NOM",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT"
+    }
+  ]
+}

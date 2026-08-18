@@ -1,0 +1,412 @@
+{
+  "sv01": [
+    {
+      "text": "Svenska",
+      "lemma": "Svenska",
+      "pos": "NOUN"
+    },
+    {
+      "text": "är",
+      "lemma": "vara",
+      "pos": "AUX"
+    },
+    {
+      "text": "ett",
+      "lemma": "en",
+      "pos": "DET"
+    },
+    {
+      "text": "nordiskt",
+      "lemma": "nordisk",
+      "pos": "ADJ"
+    },
+    {
+      "text": "språk",
+      "lemma": "språk",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv02": [
+    {
+      "text": "Den",
+      "lemma": "en",
+      "pos": "DET"
+    },
+    {
+      "text": "snabba",
+      "lemma": "snabb",
+      "pos": "ADJ"
+    },
+    {
+      "text": "bruna",
+      "lemma": "brun",
+      "pos": "ADJ"
+    },
+    {
+      "text": "räven",
+      "lemma": "räv",
+      "pos": "NOUN"
+    },
+    {
+      "text": "hoppar",
+      "lemma": "hoppa",
+      "pos": "VERB"
+    },
+    {
+      "text": "över",
+      "lemma": "över",
+      "pos": "ADP"
+    },
+    {
+      "text": "den",
+      "lemma": "en",
+      "pos": "DET"
+    },
+    {
+      "text": "lata",
+      "lemma": "lat",
+      "pos": "ADJ"
+    },
+    {
+      "text": "hunden",
+      "lemma": "hund",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv03": [
+    {
+      "text": "Jag",
+      "lemma": "jag",
+      "pos": "PRON"
+    },
+    {
+      "text": "tycker",
+      "lemma": "tycka",
+      "pos": "VERB"
+    },
+    {
+      "text": "inte",
+      "lemma": "inte",
+      "pos": "PART"
+    },
+    {
+      "text": "om",
+      "lemma": "om",
+      "pos": "ADP"
+    },
+    {
+      "text": "gröna",
+      "lemma": "grön",
+      "pos": "ADJ"
+    },
+    {
+      "text": "ägg",
+      "lemma": "ägg",
+      "pos": "NOUN"
+    },
+    {
+      "text": "och",
+      "lemma": "och",
+      "pos": "CCONJ"
+    },
+    {
+      "text": "skinka",
+      "lemma": "skinka",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv04": [
+    {
+      "text": "Apple",
+      "lemma": "apple",
+      "pos": "PROPN"
+    },
+    {
+      "text": "planerar",
+      "lemma": "planera",
+      "pos": "VERB"
+    },
+    {
+      "text": "att",
+      "lemma": "att",
+      "pos": "PART"
+    },
+    {
+      "text": "köpa",
+      "lemma": "köpa",
+      "pos": "VERB"
+    },
+    {
+      "text": "ett",
+      "lemma": "en",
+      "pos": "DET"
+    },
+    {
+      "text": "svenskt",
+      "lemma": "svensk",
+      "pos": "ADJ"
+    },
+    {
+      "text": "företag",
+      "lemma": "företag",
+      "pos": "NOUN"
+    },
+    {
+      "text": "för",
+      "lemma": "för",
+      "pos": "ADP"
+    },
+    {
+      "text": "1",
+      "lemma": "1",
+      "pos": "NUM"
+    },
+    {
+      "text": "miljard",
+      "lemma": "miljard",
+      "pos": "NOUN"
+    },
+    {
+      "text": "kronor",
+      "lemma": "krona",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv05": [
+    {
+      "text": "Gå",
+      "lemma": "gå",
+      "pos": "VERB"
+    },
+    {
+      "text": "inte",
+      "lemma": "inte",
+      "pos": "PART"
+    },
+    {
+      "text": "till",
+      "lemma": "till",
+      "pos": "ADP"
+    },
+    {
+      "text": "USA",
+      "lemma": "USA",
+      "pos": "PROPN"
+    },
+    {
+      "text": "i",
+      "lemma": "i",
+      "pos": "ADP"
+    },
+    {
+      "text": "dag",
+      "lemma": "dag",
+      "pos": "NOUN"
+    },
+    {
+      "text": "!",
+      "lemma": "!",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv06": [
+    {
+      "text": "Katten",
+      "lemma": "katt",
+      "pos": "NOUN"
+    },
+    {
+      "text": "satt",
+      "lemma": "sitta",
+      "pos": "VERB"
+    },
+    {
+      "text": "på",
+      "lemma": "på",
+      "pos": "ADP"
+    },
+    {
+      "text": "mattan",
+      "lemma": "mattan",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv07": [
+    {
+      "text": "Anna",
+      "lemma": "Anna",
+      "pos": "PROPN"
+    },
+    {
+      "text": "sprang",
+      "lemma": "sprang",
+      "pos": "VERB"
+    },
+    {
+      "text": "snabbare",
+      "lemma": "snabb",
+      "pos": "ADJ"
+    },
+    {
+      "text": "än",
+      "lemma": "än",
+      "pos": "SCONJ"
+    },
+    {
+      "text": "Erik",
+      "lemma": "Erik",
+      "pos": "PROPN"
+    },
+    {
+      "text": "gjorde",
+      "lemma": "göra",
+      "pos": "VERB"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv08": [
+    {
+      "text": "Barnen",
+      "lemma": "barn",
+      "pos": "NOUN"
+    },
+    {
+      "text": "läser",
+      "lemma": "läsa",
+      "pos": "VERB"
+    },
+    {
+      "text": "böcker",
+      "lemma": "böcker",
+      "pos": "NOUN"
+    },
+    {
+      "text": "på",
+      "lemma": "på",
+      "pos": "ADP"
+    },
+    {
+      "text": "biblioteket",
+      "lemma": "bibliotek",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv09": [
+    {
+      "text": "Han",
+      "lemma": "han",
+      "pos": "PRON"
+    },
+    {
+      "text": "bor",
+      "lemma": "bo",
+      "pos": "VERB"
+    },
+    {
+      "text": "bl.a.",
+      "lemma": "bl.a.",
+      "pos": "ADV"
+    },
+    {
+      "text": "i",
+      "lemma": "i",
+      "pos": "ADP"
+    },
+    {
+      "text": "Stockholm",
+      "lemma": "Stockholm",
+      "pos": "PROPN"
+    },
+    {
+      "text": "och",
+      "lemma": "och",
+      "pos": "CCONJ"
+    },
+    {
+      "text": "arbetar",
+      "lemma": "arbeta",
+      "pos": "VERB"
+    },
+    {
+      "text": "på",
+      "lemma": "på",
+      "pos": "ADP"
+    },
+    {
+      "text": "KTH",
+      "lemma": "KTH",
+      "pos": "PROPN"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv10": [
+    {
+      "text": "Besök",
+      "lemma": "besök",
+      "pos": "NOUN"
+    },
+    {
+      "text": "https://www.sprakbanken.gu.se/",
+      "lemma": "https://www.sprakbanken.gu.se/",
+      "pos": "ADJ"
+    },
+    {
+      "text": "för",
+      "lemma": "för",
+      "pos": "ADP"
+    },
+    {
+      "text": "mer",
+      "lemma": "mycket",
+      "pos": "ADJ"
+    },
+    {
+      "text": "information",
+      "lemma": "information",
+      "pos": "NOUN"
+    },
+    {
+      "text": ".",
+      "lemma": ".",
+      "pos": "PUNCT"
+    }
+  ]
+}

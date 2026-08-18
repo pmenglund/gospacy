@@ -1,0 +1,39 @@
+{
+  "lang": "sv",
+  "pipeline": [
+    "tok2vec",
+    "tagger",
+    "morphologizer",
+    "parser",
+    "lemmatizer",
+    "senter",
+    "attribute_ruler",
+    "ner"
+  ],
+  "components": {
+    "attribute_ruler": {
+      "architecture": null
+    },
+    "lemmatizer": {
+      "architecture": "spacy.Tagger.v2"
+    },
+    "morphologizer": {
+      "architecture": "spacy.Tagger.v2"
+    },
+    "ner": {
+      "architecture": "spacy.TransitionBasedParser.v2"
+    },
+    "parser": {
+      "architecture": "spacy.TransitionBasedParser.v2"
+    },
+    "senter": {
+      "architecture": "spacy.Tagger.v2"
+    },
+    "tagger": {
+      "architecture": "spacy.Tagger.v2"
+    },
+    "tok2vec": {
+      "architecture": "spacy.Tok2Vec.v2"
+    }
+  }
+}

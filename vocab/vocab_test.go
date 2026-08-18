@@ -33,3 +33,48 @@ func TestVocab_StringStoreAccessor(t *testing.T) {
 	_, ok := v.StringStore().Get("x")
 	require.True(t, ok)
 }
+
+func TestNewVocabForLanguage(t *testing.T) {
+	en := NewVocab()
+	require.Equal(t, "en", en.Language())
+
+	sv, err := NewVocabForLanguage("sv")
+	require.NoError(t, err)
+	require.Equal(t, "sv", sv.Language())
+	require.Equal(t, "sv", sv.Clone().Language())
+
+	_, err = NewVocabForLanguage("de")
+	require.ErrorContains(t, err, "unsupported language")
+}
+
+func TestVocab_LanguageSpecificLexicalAttributes(t *testing.T) {
+	en := NewVocab()
+	sv, err := NewVocabForLanguage("sv")
+	require.NoError(t, err)
+
+	require.True(t, en.Get("twenty").LikeNum)
+	require.False(t, en.Get("två").LikeNum)
+	require.True(t, sv.Get("två").LikeNum)
+	require.False(t, sv.Get("twenty").LikeNum)
+	require.True(t, sv.Get("1.000").LikeNum)
+	require.True(t, sv.Get("3/4").LikeNum)
+
+	require.True(t, sv.IsStop("OCH"))
+	require.True(t, IsStopSV("också"))
+	require.False(t, sv.IsStop("skärgård"))
+}
+
+func TestVocabCloneDeepCopiesLexemes(t *testing.T) {
+	source, err := NewVocabForLanguage("sv")
+	require.NoError(t, err)
+	sourceLexeme := source.Get("svenska")
+	clone := source.Clone()
+	cloneLexeme := clone.GetByHash(sourceLexeme.Orth)
+
+	require.NotSame(t, sourceLexeme, cloneLexeme)
+	require.Equal(t, sourceLexeme, cloneLexeme)
+	cloneLexeme.LikeNum = !sourceLexeme.LikeNum
+	cloneLexeme.IsAlpha = !sourceLexeme.IsAlpha
+	require.NotEqual(t, sourceLexeme.LikeNum, cloneLexeme.LikeNum)
+	require.NotEqual(t, sourceLexeme.IsAlpha, cloneLexeme.IsAlpha)
+}

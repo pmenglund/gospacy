@@ -14,12 +14,18 @@ import (
 	"github.com/bioshock/gospacy/v3/config"
 	"github.com/bioshock/gospacy/v3/doc"
 	"github.com/bioshock/gospacy/v3/lang/en"
+	svlang "github.com/bioshock/gospacy/v3/lang/sv"
 	"github.com/bioshock/gospacy/v3/nn"
 	"github.com/bioshock/gospacy/v3/pipeline"
 	en_pipeline "github.com/bioshock/gospacy/v3/pipeline/lang/en"
 	"github.com/bioshock/gospacy/v3/registry"
 	"github.com/bioshock/gospacy/v3/tokenizer"
 	"github.com/bioshock/gospacy/v3/vocab"
+)
+
+const (
+	maxBundleFileBytes  = int64(768 << 20)
+	maxBundleTotalBytes = int64(1 << 30)
 )
 
 // stderrf is the logging sink for bundle warnings. Routed through a
@@ -37,9 +43,11 @@ type Bundle struct {
 	Pipes     map[string]*Pipe
 
 	tagger         *pipeline.Tagger
+	morphologizer  *pipeline.Morphologizer
 	parser         *pipeline.Parser
 	attributeRuler *pipeline.AttributeRuler
 	lemmatizer     *pipeline.Lemmatizer
+	trainableLemma *pipeline.TrainableLemmatizer
 	ner            *pipeline.NER
 	componentsOnce sync.Once
 	componentsErr  error
@@ -80,21 +88,25 @@ func (b *Bundle) PipeLookup(name string) (model *nn.Model, skipped bool, skipRea
 	return p.Model, p.Skipped, p.SkippedReason, true
 }
 
-// FromDisk reads a .spacy bundle from path. Supports en_core_web_sm,
-// en_core_web_md, and en_core_web_lg (Phase 7 Block C). The bundle's
-// vocab/vectors and key2row are loaded into vocab.Vocab; if the bundle's
+// FromDisk reads a supported English or Swedish .spacy bundle from path. The
+// bundle's keyed or Floret vocab/vectors table is loaded into vocab.Vocab; if
 // tok2vec carries a static_vectors arm (md/lg), the populated *vocab.Vectors
-// is injected into the layer's Attrs after FromBytes so the per-token lookup
-// in the StaticVectors Forward sees real data.
+// is injected after FromBytes so StaticVectors sees real data.
 //
 // Pipes that do not match the registered architecture (e.g. NER's
 // TransitionBasedParser.v2 with state_type="ner", or senter), or whose
 // FromBytes walk-order mismatches the on-disk thinc payload, land as
 // Skipped: true with the failure recorded in SkippedReason. Bundle.Pipe
 // skips Skipped pipes silently. Aborting the entire bundle on one
-// unsupported pipe is too strict for a port that's intentionally
-// inference-only with a documented out-of-scope list.
+// unsupported pipe is too strict for the historical English load behavior.
+// Swedish bundles instead fail atomically when an active required component
+// cannot be loaded or initialized.
 func FromDisk(path string) (*Bundle, error) {
+	validatedPath, err := validateBundlePath(path)
+	if err != nil {
+		return nil, fmt.Errorf("FromDisk: validate bundle path: %w", err)
+	}
+	path = validatedPath
 	if _, err := os.Stat(filepath.Join(path, "meta.json")); err != nil {
 		return nil, fmt.Errorf("FromDisk: meta.json missing: %w", err)
 	}
@@ -107,7 +119,11 @@ func FromDisk(path string) (*Bundle, error) {
 		return nil, fmt.Errorf("FromDisk: parse config.cfg: %w", err)
 	}
 
-	v := vocab.NewVocab()
+	lang := cfg.GetString("nlp.lang")
+	v, err := vocab.NewVocabForLanguage(lang)
+	if err != nil {
+		return nil, fmt.Errorf("FromDisk: %w", err)
+	}
 	if data, err := os.ReadFile(filepath.Join(path, "vocab", "strings.json")); err == nil {
 		if err := v.StringStore().LoadJSON(data); err != nil {
 			return nil, fmt.Errorf("FromDisk: load vocab/strings.json: %w", err)
@@ -122,24 +138,39 @@ func FromDisk(path string) (*Bundle, error) {
 	}
 	v.SetVectors(vec)
 
-	lang := cfg.GetString("nlp.lang")
-	if lang != "en" {
-		return nil, fmt.Errorf("FromDisk: only nlp.lang=en supported in v1, got %q", lang)
+	var rules *tokenizer.Rules
+	switch lang {
+	case "en":
+		rules, err = en.MakeRules()
+	case "sv":
+		rules, err = svlang.MakeRules()
+	default:
+		// NewVocabForLanguage currently rejects this first. Keep the switch
+		// exhaustive so tokenizer support cannot silently diverge later.
+		return nil, fmt.Errorf("FromDisk: unsupported nlp.lang %q", lang)
 	}
-	rules, err := en.MakeRules()
 	if err != nil {
-		return nil, fmt.Errorf("FromDisk: build tokenizer rules: %w", err)
+		return nil, fmt.Errorf("FromDisk: build %s tokenizer rules: %w", lang, err)
 	}
 	tk := tokenizer.New(rules)
 
 	pipeline := cfg.GetList("nlp.pipeline")
 	disabled := disabledSet(cfg)
+	strictComponents := lang == "sv"
 	pipes := make(map[string]*Pipe, len(pipeline))
+	seenPipes := make(map[string]struct{}, len(pipeline))
 	for _, p := range pipeline {
 		name, ok := p.(string)
 		if !ok {
 			return nil, fmt.Errorf("FromDisk: nlp.pipeline element %v: not a string", p)
 		}
+		if !validPipelineName(name) {
+			return nil, fmt.Errorf("FromDisk: invalid nlp.pipeline component name %q", name)
+		}
+		if _, duplicate := seenPipes[name]; duplicate {
+			return nil, fmt.Errorf("FromDisk: duplicate nlp.pipeline component %q", name)
+		}
+		seenPipes[name] = struct{}{}
 		// Pipes listed in nlp.disabled are recorded as Skipped without any
 		// build or FromBytes attempt. spaCy's loader treats nlp.disabled as
 		// "load but do not run"; gospacy treats it as "do not load either" —
@@ -149,6 +180,7 @@ func FromDisk(path string) (*Bundle, error) {
 		// embedded full Tok2Vec.v2 vs gospacy's listener-only stub) is
 		// silenced by this skip.
 		arch := cfg.GetString(fmt.Sprintf("components.%s.model.@architectures", name))
+		factory := cfg.GetString(fmt.Sprintf("components.%s.factory", name))
 		if _, dis := disabled[name]; dis {
 			pipes[name] = &Pipe{
 				Name:          name,
@@ -159,6 +191,16 @@ func FromDisk(path string) (*Bundle, error) {
 			continue
 		}
 		if arch == "" {
+			if factory == "attribute_ruler" {
+				// AttributeRuler is data-driven and intentionally has no neural
+				// model section. It is an active, loaded component rather than a
+				// skipped model pipe; NewAttributeRuler validates its patterns.
+				pipes[name] = &Pipe{Name: name}
+				continue
+			}
+			if strictComponents {
+				return nil, fmt.Errorf("FromDisk: active Swedish component %q (factory %q) has no model section", name, factory)
+			}
 			pipes[name] = &Pipe{Name: name, Skipped: true, SkippedReason: "no model section"}
 			continue
 		}
@@ -167,6 +209,9 @@ func FromDisk(path string) (*Bundle, error) {
 		if err != nil {
 			var stub *registry.ErrArchitectureNotImplemented
 			if errors.As(err, &stub) {
+				if strictComponents {
+					return nil, fmt.Errorf("FromDisk: build required Swedish component %s: %w", name, err)
+				}
 				pipes[name] = &Pipe{
 					Name:          name,
 					Architecture:  arch,
@@ -179,6 +224,9 @@ func FromDisk(path string) (*Bundle, error) {
 		}
 		modelBytes, err := os.ReadFile(filepath.Join(path, name, "model"))
 		if err != nil {
+			if strictComponents {
+				return nil, fmt.Errorf("FromDisk: read required Swedish component %s/model: %w", name, err)
+			}
 			pipes[name] = &Pipe{
 				Name:          name,
 				Architecture:  arch,
@@ -189,6 +237,9 @@ func FromDisk(path string) (*Bundle, error) {
 			continue
 		}
 		if err := model.FromBytes(modelBytes); err != nil {
+			if strictComponents {
+				return nil, fmt.Errorf("FromDisk: load required Swedish component %s/model: %w", name, err)
+			}
 			// A pipe whose Go tree shape does not match the on-disk thinc
 			// payload (e.g. a stub architecture whose tree shape diverges
 			// from the bundle) is recorded as Skipped with the FromBytes
@@ -222,13 +273,83 @@ func FromDisk(path string) (*Bundle, error) {
 		pipes[name] = &Pipe{Name: name, Architecture: arch, Model: model}
 	}
 
-	return &Bundle{
+	b := &Bundle{
 		Path:      path,
 		Config:    cfg,
 		Vocab:     v,
 		Tokenizer: tk,
 		Pipes:     pipes,
-	}, nil
+	}
+	if strictComponents {
+		if err := b.ensureComponents(); err != nil {
+			return nil, fmt.Errorf("FromDisk: initialize Swedish pipeline: %w", err)
+		}
+	}
+	return b, nil
+}
+
+func validateBundlePath(path string) (string, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return "", err
+	}
+	root, err := filepath.EvalSymlinks(abs)
+	if err != nil {
+		return "", err
+	}
+	rootInfo, err := os.Stat(root)
+	if err != nil {
+		return "", err
+	}
+	if !rootInfo.IsDir() {
+		return "", fmt.Errorf("%s is not a directory", root)
+	}
+
+	var total int64
+	err = filepath.WalkDir(root, func(current string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.Type()&os.ModeSymlink != 0 {
+			return fmt.Errorf("bundle contains symbolic link %s", current)
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("bundle contains non-regular file %s", current)
+		}
+		if info.Size() < 0 || info.Size() > maxBundleFileBytes {
+			return fmt.Errorf("bundle file %s size %d exceeds limit %d", current, info.Size(), maxBundleFileBytes)
+		}
+		if total > maxBundleTotalBytes-info.Size() {
+			return fmt.Errorf("bundle total size exceeds limit %d", maxBundleTotalBytes)
+		}
+		total += info.Size()
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	return root, nil
+}
+
+func validPipelineName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for _, r := range name {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') ||
+			(r >= '0' && r <= '9') || r == '_' {
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 // Clone returns a deep copy of the Bundle suitable for running Pipe from a
@@ -265,9 +386,9 @@ func FromDisk(path string) (*Bundle, error) {
 // Cost: dominated by registry.Build re-running per pipe (typically tens of
 // ms on en_core_web_md vs ~700 ms for FromDisk).
 //
-// Lazy pipeline components (tagger / parser / AR / lemmatizer / ner) are
-// NOT pre-initialised; the first Pipe call on the clone will materialise
-// them via ensureComponents, the same as a freshly-loaded Bundle.
+// English pipeline components are initialized lazily on the first Pipe call.
+// Swedish clones initialize every active component before Clone returns,
+// matching FromDisk's atomic-load guarantee.
 func (b *Bundle) Clone() (*Bundle, error) {
 	clonedVocab := b.Vocab.Clone()
 	clonedPipes := make(map[string]*Pipe, len(b.Pipes))
@@ -321,7 +442,7 @@ func (b *Bundle) Clone() (*Bundle, error) {
 		}
 	}
 
-	return &Bundle{
+	clone := &Bundle{
 		Path:      b.Path,
 		Config:    b.Config,    // immutable, shared by reference
 		Vocab:     clonedVocab, // deep-copied
@@ -329,7 +450,13 @@ func (b *Bundle) Clone() (*Bundle, error) {
 		Pipes:     clonedPipes,
 		// componentsOnce zero-value → first Clone.Pipe lazy-inits its own
 		// tagger / parser / AR / lemmatizer / NER (with their own posCache).
-	}, nil
+	}
+	if b.Config.GetString("nlp.lang") == "sv" {
+		if err := clone.ensureComponents(); err != nil {
+			return nil, fmt.Errorf("Clone: initialize Swedish pipeline: %w", err)
+		}
+	}
+	return clone, nil
 }
 
 // cloneModelParams walks src and dst in BFS order (same as FromBytes) and
@@ -374,22 +501,19 @@ func cloneModelParams(src, dst *nn.Model) error {
 // Lemma / EntIOB / EntType (skipping lemmatizer + NER on md cuts a
 // substantial fraction of per-Pipe latency since md ships NER active).
 //
-// Ordering caveat: AttributeRuler runs BEFORE Lemmatizer in the
-// pipeline; the lemmatizer reads POS to choose lookup mode. Setting
-// SkipAttributeRuler=true while SkipLemmatizer=false will change the
-// lemmas the lemmatizer produces (it sees the un-AR-corrected POS).
-// For most parser-heavy consumers SkipLemmatizer=true is the simpler
-// pairing.
+// Ordering follows the bundle's nlp.pipeline. In the official English models,
+// AttributeRuler precedes the rule/lookup Lemmatizer, which reads POS to choose
+// lookup mode; skipping only the ruler can therefore change English lemmas.
 type PipeOptions struct {
 	SkipAttributeRuler bool
 	SkipLemmatizer     bool
 	SkipNER            bool
 }
 
-// Pipe runs the full annotation pipeline on text: tokenize → tok2vec →
-// tagger → parser → attribute_ruler → lemmatizer → ner. Equivalent to
-// PipeWith(text, PipeOptions{}). Components are constructed lazily on
-// first call and cached.
+// Pipe tokenizes text and runs enabled components in configured nlp.pipeline
+// order. It is equivalent to PipeWith(text, PipeOptions{}). English
+// components are constructed lazily and cached; Swedish components are
+// initialized atomically by FromDisk or Clone.
 //
 // Pipe is NOT safe for concurrent invocation on a shared *Bundle. Every
 // call mutates per-Bundle state on previously-unseen inputs: Vocab.Get
@@ -412,65 +536,85 @@ func (b *Bundle) PipeWith(text string, opts PipeOptions) (*doc.Doc, error) {
 	}
 	d := b.Tokenizer.ToDoc(b.Vocab, text)
 	var tok2vecOut nn.Floats2d
-	needTok2vec := b.tagger != nil || b.parser != nil
-	if needTok2vec {
-		tok2vecPipe, ok := b.Pipes["tok2vec"]
-		if !ok || tok2vecPipe == nil || tok2vecPipe.Skipped || tok2vecPipe.Model == nil {
-			return nil, fmt.Errorf("Bundle.Pipe: tagger/parser requires loaded tok2vec, found nil/skipped")
-		}
-		rawOut, err := tok2vecPipe.Model.Predict([]any{d})
-		if err != nil {
-			return nil, fmt.Errorf("Bundle.Pipe: tok2vec: %w", err)
-		}
-		list, ok := rawOut.(nn.FloatList)
-		if !ok || len(list.Items) != 1 {
-			return nil, fmt.Errorf("Bundle.Pipe: tok2vec returned %T (want FloatList of len 1)", rawOut)
-		}
-		tok2vecOut = list.Items[0]
-	}
-	if b.tagger != nil {
-		if err := b.tagger.Apply(d, tok2vecOut); err != nil {
-			return nil, fmt.Errorf("Bundle.Pipe: tagger: %w", err)
-		}
-	}
-	if b.parser != nil {
-		if err := b.parser.Apply(d, tok2vecOut); err != nil {
-			return nil, fmt.Errorf("Bundle.Pipe: parser: %w", err)
-		}
-	}
-	if b.attributeRuler != nil && !opts.SkipAttributeRuler {
-		if err := b.attributeRuler.Apply(d); err != nil {
-			return nil, fmt.Errorf("Bundle.Pipe: attribute_ruler: %w", err)
-		}
-	}
-	if b.lemmatizer != nil && !opts.SkipLemmatizer {
-		if err := b.lemmatizer.Apply(d); err != nil {
-			return nil, fmt.Errorf("Bundle.Pipe: lemmatizer: %w", err)
-		}
-	}
-	if b.ner != nil && !opts.SkipNER {
-		// NER uses its own non-listener Tok2Vec.v2 — run that chain
-		// separately. The chain (Refs["tok2vec"]) is
-		// Tok2Vec.v2 → list2array → linear; its output is the projected
-		// T × hidden_width Floats2d that NER.Apply feeds into lower.
-		nerPipe := b.Pipes["ner"]
-		if nerPipe == nil || nerPipe.Model == nil {
-			return nil, fmt.Errorf("Bundle.Pipe: ner is configured but Pipes[\"ner\"] is missing")
-		}
-		nerTok2VecChain := nerPipe.Model.Refs["tok2vec"]
-		if nerTok2VecChain == nil {
-			return nil, fmt.Errorf("Bundle.Pipe: ner model has no tok2vec ref")
-		}
-		projectedRaw, err := nerTok2VecChain.Predict([]any{d})
-		if err != nil {
-			return nil, fmt.Errorf("Bundle.Pipe: ner tok2vec: %w", err)
-		}
-		projected, ok := projectedRaw.(nn.Floats2d)
+	tok2vecReady := false
+	disabled := disabledSet(b.Config)
+	for _, entry := range b.Config.GetList("nlp.pipeline") {
+		name, ok := entry.(string)
 		if !ok {
-			return nil, fmt.Errorf("Bundle.Pipe: ner tok2vec returned %T (want Floats2d)", projectedRaw)
+			return nil, fmt.Errorf("Bundle.Pipe: nlp.pipeline element %v: not a string", entry)
 		}
-		if err := b.ner.Apply(d, projected); err != nil {
-			return nil, fmt.Errorf("Bundle.Pipe: ner: %w", err)
+		if _, skip := disabled[name]; skip {
+			continue
+		}
+		switch name {
+		case "tok2vec":
+			if !b.hasSharedListener() {
+				continue
+			}
+			var err error
+			tok2vecOut, err = b.predictTok2Vec(d)
+			if err != nil {
+				return nil, err
+			}
+			tok2vecReady = true
+		case "tagger":
+			if b.tagger == nil {
+				continue
+			}
+			if !tok2vecReady {
+				return nil, fmt.Errorf("Bundle.Pipe: tagger ran before a loaded tok2vec in configured nlp.pipeline order")
+			}
+			if err := b.tagger.Apply(d, tok2vecOut); err != nil {
+				return nil, fmt.Errorf("Bundle.Pipe: tagger: %w", err)
+			}
+		case "morphologizer":
+			if b.morphologizer == nil {
+				continue
+			}
+			if !tok2vecReady {
+				return nil, fmt.Errorf("Bundle.Pipe: morphologizer ran before a loaded tok2vec in configured nlp.pipeline order")
+			}
+			if err := b.morphologizer.Apply(d, tok2vecOut); err != nil {
+				return nil, fmt.Errorf("Bundle.Pipe: morphologizer: %w", err)
+			}
+		case "parser":
+			if b.parser == nil {
+				continue
+			}
+			if !tok2vecReady {
+				return nil, fmt.Errorf("Bundle.Pipe: parser ran before a loaded tok2vec in configured nlp.pipeline order")
+			}
+			if err := b.parser.Apply(d, tok2vecOut); err != nil {
+				return nil, fmt.Errorf("Bundle.Pipe: parser: %w", err)
+			}
+		case "lemmatizer":
+			if opts.SkipLemmatizer {
+				continue
+			}
+			if b.trainableLemma != nil {
+				if !tok2vecReady {
+					return nil, fmt.Errorf("Bundle.Pipe: trainable lemmatizer ran before a loaded tok2vec in configured nlp.pipeline order")
+				}
+				if err := b.trainableLemma.Apply(d, tok2vecOut); err != nil {
+					return nil, fmt.Errorf("Bundle.Pipe: lemmatizer: %w", err)
+				}
+			} else if b.lemmatizer != nil {
+				if err := b.lemmatizer.Apply(d); err != nil {
+					return nil, fmt.Errorf("Bundle.Pipe: lemmatizer: %w", err)
+				}
+			}
+		case "attribute_ruler":
+			if b.attributeRuler != nil && !opts.SkipAttributeRuler {
+				if err := b.attributeRuler.Apply(d); err != nil {
+					return nil, fmt.Errorf("Bundle.Pipe: attribute_ruler: %w", err)
+				}
+			}
+		case "ner":
+			if b.ner != nil && !opts.SkipNER {
+				if err := b.applyNER(d); err != nil {
+					return nil, err
+				}
+			}
 		}
 	}
 	return d, nil
@@ -478,46 +622,149 @@ func (b *Bundle) PipeWith(text string, opts PipeOptions) (*doc.Doc, error) {
 
 func (b *Bundle) ensureComponents() error {
 	b.componentsOnce.Do(func() {
-		tg, err := pipeline.NewTagger(b)
-		if err != nil {
-			// Tagger skipped (pipe absent or model failed to load) — not fatal.
-			stderrf("bundle: ensureComponents: tagger skipped: %v\n", err)
-		} else {
-			b.tagger = tg
+		strict := b.Config.GetString("nlp.lang") == "sv"
+		disabled := disabledSet(b.Config)
+		failOrSkip := func(name string, err error, englishFatal bool) bool {
+			if err == nil {
+				return false
+			}
+			if strict || englishFatal {
+				b.componentsErr = fmt.Errorf("ensureComponents: %s: %w", name, err)
+				return true
+			}
+			stderrf("bundle: ensureComponents: %s skipped: %v\n", name, err)
+			return false
 		}
-		ps, err := pipeline.NewParser(b)
-		if err != nil {
-			stderrf("bundle: ensureComponents: parser skipped: %v\n", err)
-		} else {
-			b.parser = ps
-		}
-		ar, err := pipeline.NewAttributeRuler(b)
-		if err != nil {
-			stderrf("bundle: ensureComponents: attribute_ruler skipped: %v\n", err)
-		} else {
-			b.attributeRuler = ar
-		}
-		lm, err := pipeline.NewLemmatizer(b)
-		if err != nil {
-			b.componentsErr = fmt.Errorf("ensureComponents: lemmatizer: %w", err)
-			return
-		}
-		lm.IsBaseForm = func(tok *doc.Token, pos string) bool {
-			return en_pipeline.IsBaseForm(tok, pos)
-		}
-		b.lemmatizer = lm
 
-		ner, err := pipeline.NewNER(b)
-		if err != nil {
-			// NER absent or Skipped — not fatal. Bundles without NER (or a
-			// load failure on a stub bundle) just leave doc.Tokens[].EntIOB
-			// at 0 / EntType at 0.
-			stderrf("bundle: ensureComponents: ner skipped: %v\n", err)
-		} else {
-			b.ner = ner
+		for _, entry := range b.Config.GetList("nlp.pipeline") {
+			name, ok := entry.(string)
+			if !ok {
+				b.componentsErr = fmt.Errorf("ensureComponents: nlp.pipeline element %v: not a string", entry)
+				return
+			}
+			if _, skip := disabled[name]; skip {
+				continue
+			}
+			switch name {
+			case "tok2vec":
+				pipe := b.Pipes[name]
+				if pipe == nil || pipe.Skipped || pipe.Model == nil {
+					if failOrSkip(name, fmt.Errorf("required model is nil or skipped"), false) {
+						return
+					}
+				}
+			case "tagger":
+				component, err := pipeline.NewTagger(b)
+				if failOrSkip(name, err, false) {
+					return
+				}
+				b.tagger = component
+			case "morphologizer":
+				component, err := pipeline.NewMorphologizer(b)
+				if failOrSkip(name, err, false) {
+					return
+				}
+				b.morphologizer = component
+			case "parser":
+				component, err := pipeline.NewParser(b)
+				if failOrSkip(name, err, false) {
+					return
+				}
+				b.parser = component
+			case "lemmatizer":
+				factory := b.Config.GetString("components.lemmatizer.factory")
+				switch factory {
+				case "trainable_lemmatizer":
+					component, err := pipeline.NewTrainableLemmatizer(b)
+					if failOrSkip(name, err, true) {
+						return
+					}
+					b.trainableLemma = component
+				case "", "lemmatizer":
+					component, err := pipeline.NewLemmatizer(b)
+					if failOrSkip(name, err, true) {
+						return
+					}
+					if b.Config.GetString("nlp.lang") == "en" {
+						component.IsBaseForm = func(tok *doc.Token, pos string) bool {
+							return en_pipeline.IsBaseForm(tok, pos)
+						}
+					}
+					b.lemmatizer = component
+				default:
+					if failOrSkip(name, fmt.Errorf("unsupported factory %q", factory), true) {
+						return
+					}
+				}
+			case "attribute_ruler":
+				component, err := pipeline.NewAttributeRuler(b)
+				if failOrSkip(name, err, false) {
+					return
+				}
+				b.attributeRuler = component
+			case "ner":
+				component, err := pipeline.NewNER(b)
+				if failOrSkip(name, err, false) {
+					return
+				}
+				b.ner = component
+			case "senter":
+				if failOrSkip(name, fmt.Errorf("enabled senter is not supported"), false) {
+					return
+				}
+			default:
+				if failOrSkip(name, fmt.Errorf("unsupported active component"), false) {
+					return
+				}
+			}
 		}
 	})
 	return b.componentsErr
+}
+
+func (b *Bundle) hasSharedListener() bool {
+	return b.tagger != nil || b.morphologizer != nil || b.parser != nil || b.trainableLemma != nil
+}
+
+func (b *Bundle) predictTok2Vec(d *doc.Doc) (nn.Floats2d, error) {
+	pipe := b.Pipes["tok2vec"]
+	if pipe == nil || pipe.Skipped || pipe.Model == nil {
+		return nn.Floats2d{}, fmt.Errorf("Bundle.Pipe: listener component requires loaded tok2vec, found nil/skipped")
+	}
+	raw, err := pipe.Model.Predict([]any{d})
+	if err != nil {
+		return nn.Floats2d{}, fmt.Errorf("Bundle.Pipe: tok2vec: %w", err)
+	}
+	list, ok := raw.(nn.FloatList)
+	if !ok || len(list.Items) != 1 {
+		return nn.Floats2d{}, fmt.Errorf("Bundle.Pipe: tok2vec returned %T (want FloatList of len 1)", raw)
+	}
+	return list.Items[0], nil
+}
+
+func (b *Bundle) applyNER(d *doc.Doc) error {
+	// NER uses its own non-listener Tok2Vec.v2. Run that chain separately and
+	// pass its projected T × hidden_width output to the transition system.
+	pipe := b.Pipes["ner"]
+	if pipe == nil || pipe.Model == nil {
+		return fmt.Errorf("Bundle.Pipe: ner is configured but Pipes[\"ner\"] is missing")
+	}
+	tok2vecChain := pipe.Model.Refs["tok2vec"]
+	if tok2vecChain == nil {
+		return fmt.Errorf("Bundle.Pipe: ner model has no tok2vec ref")
+	}
+	raw, err := tok2vecChain.Predict([]any{d})
+	if err != nil {
+		return fmt.Errorf("Bundle.Pipe: ner tok2vec: %w", err)
+	}
+	projected, ok := raw.(nn.Floats2d)
+	if !ok {
+		return fmt.Errorf("Bundle.Pipe: ner tok2vec returned %T (want Floats2d)", raw)
+	}
+	if err := b.ner.Apply(d, projected); err != nil {
+		return fmt.Errorf("Bundle.Pipe: ner: %w", err)
+	}
+	return nil
 }
 
 // buildFactoryCfg materialises the cfg sub-tree at sectionPrefix as a nested

@@ -47,3 +47,37 @@ func TestDoc_NounChunks_Empty(t *testing.T) {
 	d := NewDoc(vocab.NewVocab(), "")
 	require.Nil(t, d.NounChunks())
 }
+
+func TestDoc_NounChunks_SwedishUsesRightEdge(t *testing.T) {
+	v, err := vocab.NewVocabForLanguage("sv")
+	require.NoError(t, err)
+	ss := v.StringStore()
+	d := NewDoc(v, "en bok röd läses")
+	d.Tokens = []Token{
+		{Text: "en", POS: vocab.POSDet, Dep: ss.Hash("det"), Head: 1},
+		{Text: "bok", POS: vocab.POSNoun, Dep: ss.Hash("obj"), Head: 3},
+		{Text: "röd", POS: vocab.POSAdj, Dep: ss.Hash("amod"), Head: 1},
+		{Text: "läses", POS: vocab.POSVerb, Dep: ss.Hash("ROOT"), Head: 3},
+	}
+
+	chunks := d.NounChunks()
+	require.Len(t, chunks, 1)
+	require.Equal(t, 0, chunks[0].Start)
+	require.Equal(t, 3, chunks[0].End)
+}
+
+func TestDoc_NounChunks_SwedishDependencyLabels(t *testing.T) {
+	v, err := vocab.NewVocabForLanguage("sv")
+	require.NoError(t, err)
+	ss := v.StringStore()
+	d := NewDoc(v, "hennes bok")
+	d.Tokens = []Token{
+		{Text: "hennes", POS: vocab.POSPron, Dep: ss.Hash("nmod:poss"), Head: 1},
+		{Text: "bok", POS: vocab.POSNoun, Dep: ss.Hash("ROOT"), Head: 1},
+	}
+
+	chunks := d.NounChunks()
+	require.Len(t, chunks, 1)
+	require.Equal(t, 0, chunks[0].Start)
+	require.Equal(t, 1, chunks[0].End)
+}

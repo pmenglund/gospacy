@@ -80,7 +80,6 @@ func (t *Tokenizer) Tokenize(text string) []Token {
 	}
 	// Second pass: merge consecutive tokens whose concatenated orths match a
 	// special case. Mirrors spaCy's _apply_special_cases / _special_matcher.
-	// Maximum window size is 3 (longest split special-case in en_core_web_sm).
 	out = t.applySpecialCases(out)
 	return out
 }
@@ -145,18 +144,23 @@ func (t *Tokenizer) ToDoc(v *vocab.Vocab, text string) *doc.Doc {
 
 // applySpecialCases merges consecutive tokens when their concatenated orths
 // form a key in the specials map, emitting the special-case pieces instead.
-// It processes the list left-to-right, trying the largest window first (3),
-// so that longer matches take priority over shorter ones.
+// It processes the list left-to-right, trying the largest safe window first,
+// so that longer matches take priority over shorter ones. The upper bound is
+// the longest special-case key in runes: no matching key can contain more
+// non-empty tokens than it has runes.
 func (t *Tokenizer) applySpecialCases(toks []Token) []Token {
 	if len(toks) < 2 {
 		return toks
 	}
 	result := make([]Token, 0, len(toks))
 	i := 0
+	maxWindow := t.rules.maxSpecialRunes
+	if maxWindow > len(toks) {
+		maxWindow = len(toks)
+	}
 	for i < len(toks) {
 		merged := false
-		// Try window sizes from largest to smallest (3, 2).
-		for winSize := 3; winSize >= 2; winSize-- {
+		for winSize := maxWindow; winSize >= 2; winSize-- {
 			if i+winSize > len(toks) {
 				continue
 			}

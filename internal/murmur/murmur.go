@@ -3,6 +3,8 @@
 //     murmurhash.mrmr.hash64, used by spacy.strings.StringStore.
 //   - Hash3X86_128_Uint64: MurmurHash3 x86_128 applied to a single uint64.
 //     Matches thinc's MurmurHash3_x86_128_uint64 used by HashEmbed.
+//   - Hash3X64_128: standard MurmurHash3 x64_128. Used by spaCy's floret
+//     subword vectors.
 //
 // Both implementations are cross-verified against the Python murmurhash package
 // and thinc via golden test vectors in testdata/golden/murmur_vectors.json.
@@ -12,6 +14,119 @@ import (
 	"encoding/binary"
 	"math/bits"
 )
+
+// Hash3X64_128 computes the standard MurmurHash3 x64_128 hash. The returned
+// words follow spaCy/floret's uint32 view of the two little-endian uint64
+// outputs: low(h1), high(h1), low(h2), high(h2).
+func Hash3X64_128(data []byte, seed uint32) [4]uint32 {
+	const (
+		c1 uint64 = 0x87c37b91114253d5
+		c2 uint64 = 0x4cf5ad432745937f
+	)
+
+	h1 := uint64(seed)
+	h2 := uint64(seed)
+	nblocks := len(data) / 16
+	for i := 0; i < nblocks; i++ {
+		off := i * 16
+		k1 := binary.LittleEndian.Uint64(data[off:])
+		k2 := binary.LittleEndian.Uint64(data[off+8:])
+
+		k1 *= c1
+		k1 = bits.RotateLeft64(k1, 31)
+		k1 *= c2
+		h1 ^= k1
+		h1 = bits.RotateLeft64(h1, 27)
+		h1 += h2
+		h1 = h1*5 + 0x52dce729
+
+		k2 *= c2
+		k2 = bits.RotateLeft64(k2, 33)
+		k2 *= c1
+		h2 ^= k2
+		h2 = bits.RotateLeft64(h2, 31)
+		h2 += h1
+		h2 = h2*5 + 0x38495ab5
+	}
+
+	tail := data[nblocks*16:]
+	var k1, k2 uint64
+	switch len(tail) {
+	case 15:
+		k2 ^= uint64(tail[14]) << 48
+		fallthrough
+	case 14:
+		k2 ^= uint64(tail[13]) << 40
+		fallthrough
+	case 13:
+		k2 ^= uint64(tail[12]) << 32
+		fallthrough
+	case 12:
+		k2 ^= uint64(tail[11]) << 24
+		fallthrough
+	case 11:
+		k2 ^= uint64(tail[10]) << 16
+		fallthrough
+	case 10:
+		k2 ^= uint64(tail[9]) << 8
+		fallthrough
+	case 9:
+		k2 ^= uint64(tail[8])
+		k2 *= c2
+		k2 = bits.RotateLeft64(k2, 33)
+		k2 *= c1
+		h2 ^= k2
+		fallthrough
+	case 8:
+		k1 ^= uint64(tail[7]) << 56
+		fallthrough
+	case 7:
+		k1 ^= uint64(tail[6]) << 48
+		fallthrough
+	case 6:
+		k1 ^= uint64(tail[5]) << 40
+		fallthrough
+	case 5:
+		k1 ^= uint64(tail[4]) << 32
+		fallthrough
+	case 4:
+		k1 ^= uint64(tail[3]) << 24
+		fallthrough
+	case 3:
+		k1 ^= uint64(tail[2]) << 16
+		fallthrough
+	case 2:
+		k1 ^= uint64(tail[1]) << 8
+		fallthrough
+	case 1:
+		k1 ^= uint64(tail[0])
+		k1 *= c1
+		k1 = bits.RotateLeft64(k1, 31)
+		k1 *= c2
+		h1 ^= k1
+	}
+
+	n := uint64(len(data))
+	h1 ^= n
+	h2 ^= n
+	h1 += h2
+	h2 += h1
+	h1 = fmix64(h1)
+	h2 = fmix64(h2)
+	h1 += h2
+	h2 += h1
+
+	return [4]uint32{uint32(h1), uint32(h1 >> 32), uint32(h2), uint32(h2 >> 32)}
+}
+
+func fmix64(h uint64) uint64 {
+	h ^= h >> 33
+	h *= 0xff51afd7ed558ccd
+	h ^= h >> 33
+	h *= 0xc4ceb9fe1a85ec53
+	h ^= h >> 33
+	return h
+}
 
 // ---- x86_32 building block used by the x86_128 variant ----
 

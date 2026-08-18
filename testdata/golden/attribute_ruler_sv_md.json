@@ -1,0 +1,490 @@
+{
+  "sv01": [
+    {
+      "text": "Svenska",
+      "tag": "NN|UTR|SIN|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Com|Number=Sing"
+    },
+    {
+      "text": "är",
+      "tag": "VB|PRS|AKT",
+      "pos": "AUX",
+      "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "ett",
+      "tag": "DT|NEU|SIN|IND",
+      "pos": "DET",
+      "morph": "Definite=Ind|Gender=Neut|Number=Sing|PronType=Art"
+    },
+    {
+      "text": "nordiskt",
+      "tag": "JJ|POS|NEU|SIN|IND|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Definite=Ind|Degree=Pos|Gender=Neut|Number=Sing"
+    },
+    {
+      "text": "språk",
+      "tag": "NN|NEU|SIN|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Neut|Number=Sing"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv02": [
+    {
+      "text": "Den",
+      "tag": "DT|UTR|SIN|DEF",
+      "pos": "DET",
+      "morph": "Definite=Def|Gender=Com|Number=Sing|PronType=Art"
+    },
+    {
+      "text": "snabba",
+      "tag": "JJ|POS|UTR/NEU|SIN|DEF|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Definite=Def|Degree=Pos|Number=Sing"
+    },
+    {
+      "text": "bruna",
+      "tag": "JJ|POS|UTR/NEU|PLU|IND/DEF|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Degree=Pos|Number=Plur"
+    },
+    {
+      "text": "räven",
+      "tag": "NN|UTR|SIN|DEF|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Def|Gender=Com|Number=Sing"
+    },
+    {
+      "text": "hoppar",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "över",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "den",
+      "tag": "DT|UTR|SIN|DEF",
+      "pos": "DET",
+      "morph": "Definite=Def|Gender=Com|Number=Sing|PronType=Art"
+    },
+    {
+      "text": "lata",
+      "tag": "JJ|POS|UTR/NEU|SIN|DEF|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Definite=Def|Degree=Pos|Number=Sing"
+    },
+    {
+      "text": "hunden",
+      "tag": "NN|UTR|SIN|DEF|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Def|Gender=Com|Number=Sing"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv03": [
+    {
+      "text": "Jag",
+      "tag": "PN|UTR|SIN|DEF|SUB",
+      "pos": "PRON",
+      "morph": "Case=Nom|Definite=Def|Gender=Com|Number=Sing|PronType=Prs"
+    },
+    {
+      "text": "tycker",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "inte",
+      "tag": "AB",
+      "pos": "PART",
+      "morph": "Polarity=Neg"
+    },
+    {
+      "text": "om",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "gröna",
+      "tag": "JJ|POS|UTR/NEU|PLU|IND/DEF|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Degree=Pos|Number=Plur"
+    },
+    {
+      "text": "ägg",
+      "tag": "NN|NEU|PLU|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Neut|Number=Plur"
+    },
+    {
+      "text": "och",
+      "tag": "KN",
+      "pos": "CCONJ",
+      "morph": ""
+    },
+    {
+      "text": "skinka",
+      "tag": "NN|UTR|SIN|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Com|Number=Sing"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv04": [
+    {
+      "text": "Apple",
+      "tag": "PM|NOM",
+      "pos": "PROPN",
+      "morph": "Case=Nom"
+    },
+    {
+      "text": "planerar",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "att",
+      "tag": "IE",
+      "pos": "PART",
+      "morph": ""
+    },
+    {
+      "text": "köpa",
+      "tag": "VB|INF|AKT",
+      "pos": "VERB",
+      "morph": "VerbForm=Inf|Voice=Act"
+    },
+    {
+      "text": "ett",
+      "tag": "DT|NEU|SIN|IND",
+      "pos": "DET",
+      "morph": "Definite=Ind|Gender=Neut|Number=Sing|PronType=Art"
+    },
+    {
+      "text": "svenskt",
+      "tag": "JJ|POS|NEU|SIN|IND|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Definite=Ind|Degree=Pos|Gender=Neut|Number=Sing"
+    },
+    {
+      "text": "företag",
+      "tag": "NN|NEU|SIN|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Neut|Number=Sing"
+    },
+    {
+      "text": "för",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "1",
+      "tag": "RG|NOM",
+      "pos": "NUM",
+      "morph": "Case=Nom|NumType=Card"
+    },
+    {
+      "text": "miljard",
+      "tag": "NN|UTR|PLU|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Com|Number=Plur"
+    },
+    {
+      "text": "kronor",
+      "tag": "NN|UTR|PLU|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Com|Number=Plur"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv05": [
+    {
+      "text": "Gå",
+      "tag": "VB|IMP|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Imp|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "inte",
+      "tag": "AB",
+      "pos": "PART",
+      "morph": "Polarity=Neg"
+    },
+    {
+      "text": "till",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "USA",
+      "tag": "PM|NOM",
+      "pos": "PROPN",
+      "morph": "Case=Nom"
+    },
+    {
+      "text": "i",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "dag",
+      "tag": "NN|UTR|SIN|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Com|Number=Sing"
+    },
+    {
+      "text": "!",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv06": [
+    {
+      "text": "Katten",
+      "tag": "NN|UTR|SIN|DEF|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Def|Gender=Com|Number=Sing"
+    },
+    {
+      "text": "satt",
+      "tag": "VB|PRT|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Past|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "på",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "mattan",
+      "tag": "NN|UTR|SIN|DEF|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Def|Gender=Com|Number=Sing"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv07": [
+    {
+      "text": "Anna",
+      "tag": "PM|NOM",
+      "pos": "PROPN",
+      "morph": "Case=Nom"
+    },
+    {
+      "text": "sprang",
+      "tag": "VB|PRT|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Past|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "snabbare",
+      "tag": "JJ|KOM|UTR/NEU|SIN/PLU|IND/DEF|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Degree=Cmp"
+    },
+    {
+      "text": "än",
+      "tag": "KN",
+      "pos": "SCONJ",
+      "morph": ""
+    },
+    {
+      "text": "Erik",
+      "tag": "PM|NOM",
+      "pos": "PROPN",
+      "morph": "Case=Nom"
+    },
+    {
+      "text": "gjorde",
+      "tag": "VB|PRT|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Past|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv08": [
+    {
+      "text": "Barnen",
+      "tag": "NN|NEU|PLU|DEF|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Def|Gender=Neut|Number=Plur"
+    },
+    {
+      "text": "läser",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "böcker",
+      "tag": "NN|UTR|PLU|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Com|Number=Plur"
+    },
+    {
+      "text": "på",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "biblioteket",
+      "tag": "NN|NEU|SIN|DEF|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Def|Gender=Neut|Number=Sing"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv09": [
+    {
+      "text": "Han",
+      "tag": "PN|UTR|SIN|DEF|SUB",
+      "pos": "PRON",
+      "morph": "Case=Nom|Definite=Def|Gender=Com|Number=Sing|PronType=Prs"
+    },
+    {
+      "text": "bor",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "bl.a.",
+      "tag": "AB|AN",
+      "pos": "ADV",
+      "morph": "Abbr=Yes"
+    },
+    {
+      "text": "i",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "Stockholm",
+      "tag": "PM|NOM",
+      "pos": "PROPN",
+      "morph": "Case=Nom"
+    },
+    {
+      "text": "och",
+      "tag": "KN",
+      "pos": "CCONJ",
+      "morph": ""
+    },
+    {
+      "text": "arbetar",
+      "tag": "VB|PRS|AKT",
+      "pos": "VERB",
+      "morph": "Mood=Ind|Tense=Pres|VerbForm=Fin|Voice=Act"
+    },
+    {
+      "text": "på",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "KTH",
+      "tag": "PM|NOM",
+      "pos": "PROPN",
+      "morph": "Case=Nom"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ],
+  "sv10": [
+    {
+      "text": "Besök",
+      "tag": "NN|NEU|SIN|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Neut|Number=Sing"
+    },
+    {
+      "text": "https://www.sprakbanken.gu.se/",
+      "tag": "JJ|POS|UTR/NEU|PLU|IND/DEF|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Degree=Pos|Number=Plur"
+    },
+    {
+      "text": "för",
+      "tag": "PP",
+      "pos": "ADP",
+      "morph": ""
+    },
+    {
+      "text": "mer",
+      "tag": "JJ|KOM|UTR/NEU|SIN/PLU|IND/DEF|NOM",
+      "pos": "ADJ",
+      "morph": "Case=Nom|Degree=Cmp"
+    },
+    {
+      "text": "information",
+      "tag": "NN|UTR|SIN|IND|NOM",
+      "pos": "NOUN",
+      "morph": "Case=Nom|Definite=Ind|Gender=Com|Number=Sing"
+    },
+    {
+      "text": ".",
+      "tag": "MAD",
+      "pos": "PUNCT",
+      "morph": ""
+    }
+  ]
+}

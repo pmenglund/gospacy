@@ -1,0 +1,69 @@
+{
+  "words": [
+    {
+      "text": "och",
+      "is_stop": true,
+      "like_num": false
+    },
+    {
+      "text": "inte",
+      "is_stop": true,
+      "like_num": false
+    },
+    {
+      "text": "Sverige",
+      "is_stop": false,
+      "like_num": false
+    },
+    {
+      "text": "noll",
+      "is_stop": true,
+      "like_num": true
+    },
+    {
+      "text": "elva",
+      "is_stop": true,
+      "like_num": true
+    },
+    {
+      "text": "tjugo",
+      "is_stop": true,
+      "like_num": true
+    },
+    {
+      "text": "miljon",
+      "is_stop": false,
+      "like_num": true
+    },
+    {
+      "text": "kvadriljon",
+      "is_stop": false,
+      "like_num": true
+    },
+    {
+      "text": "+12",
+      "is_stop": false,
+      "like_num": true
+    },
+    {
+      "text": "-3,14",
+      "is_stop": false,
+      "like_num": true
+    },
+    {
+      "text": "10/20",
+      "is_stop": false,
+      "like_num": true
+    },
+    {
+      "text": "hundrade",
+      "is_stop": false,
+      "like_num": false
+    },
+    {
+      "text": "språk",
+      "is_stop": false,
+      "like_num": false
+    }
+  ]
+}

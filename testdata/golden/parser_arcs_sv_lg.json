@@ -1,0 +1,568 @@
+{
+  "sv01": [
+    {
+      "i": 0,
+      "text": "Svenska",
+      "head": 4,
+      "dep": "nsubj",
+      "pos": "NOUN"
+    },
+    {
+      "i": 1,
+      "text": "är",
+      "head": 4,
+      "dep": "cop",
+      "pos": "AUX"
+    },
+    {
+      "i": 2,
+      "text": "ett",
+      "head": 4,
+      "dep": "det",
+      "pos": "DET"
+    },
+    {
+      "i": 3,
+      "text": "nordiskt",
+      "head": 4,
+      "dep": "amod",
+      "pos": "ADJ"
+    },
+    {
+      "i": 4,
+      "text": "språk",
+      "head": 4,
+      "dep": "ROOT",
+      "pos": "NOUN"
+    },
+    {
+      "i": 5,
+      "text": ".",
+      "head": 4,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv02": [
+    {
+      "i": 0,
+      "text": "Den",
+      "head": 3,
+      "dep": "det",
+      "pos": "DET"
+    },
+    {
+      "i": 1,
+      "text": "snabba",
+      "head": 3,
+      "dep": "amod",
+      "pos": "ADJ"
+    },
+    {
+      "i": 2,
+      "text": "bruna",
+      "head": 3,
+      "dep": "amod",
+      "pos": "ADJ"
+    },
+    {
+      "i": 3,
+      "text": "räven",
+      "head": 4,
+      "dep": "nsubj",
+      "pos": "NOUN"
+    },
+    {
+      "i": 4,
+      "text": "hoppar",
+      "head": 4,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 5,
+      "text": "över",
+      "head": 8,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 6,
+      "text": "den",
+      "head": 8,
+      "dep": "det",
+      "pos": "DET"
+    },
+    {
+      "i": 7,
+      "text": "lata",
+      "head": 8,
+      "dep": "amod",
+      "pos": "ADJ"
+    },
+    {
+      "i": 8,
+      "text": "hunden",
+      "head": 4,
+      "dep": "obl",
+      "pos": "NOUN"
+    },
+    {
+      "i": 9,
+      "text": ".",
+      "head": 4,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv03": [
+    {
+      "i": 0,
+      "text": "Jag",
+      "head": 1,
+      "dep": "nsubj",
+      "pos": "PRON"
+    },
+    {
+      "i": 1,
+      "text": "tycker",
+      "head": 1,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 2,
+      "text": "inte",
+      "head": 1,
+      "dep": "advmod",
+      "pos": "PART"
+    },
+    {
+      "i": 3,
+      "text": "om",
+      "head": 5,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 4,
+      "text": "gröna",
+      "head": 5,
+      "dep": "amod",
+      "pos": "ADJ"
+    },
+    {
+      "i": 5,
+      "text": "ägg",
+      "head": 1,
+      "dep": "obl",
+      "pos": "NOUN"
+    },
+    {
+      "i": 6,
+      "text": "och",
+      "head": 7,
+      "dep": "cc",
+      "pos": "CCONJ"
+    },
+    {
+      "i": 7,
+      "text": "skinka",
+      "head": 5,
+      "dep": "conj",
+      "pos": "NOUN"
+    },
+    {
+      "i": 8,
+      "text": ".",
+      "head": 1,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv04": [
+    {
+      "i": 0,
+      "text": "Apple",
+      "head": 1,
+      "dep": "nsubj",
+      "pos": "PROPN"
+    },
+    {
+      "i": 1,
+      "text": "planerar",
+      "head": 1,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 2,
+      "text": "att",
+      "head": 3,
+      "dep": "mark",
+      "pos": "PART"
+    },
+    {
+      "i": 3,
+      "text": "köpa",
+      "head": 1,
+      "dep": "xcomp",
+      "pos": "VERB"
+    },
+    {
+      "i": 4,
+      "text": "ett",
+      "head": 6,
+      "dep": "det",
+      "pos": "DET"
+    },
+    {
+      "i": 5,
+      "text": "svenskt",
+      "head": 6,
+      "dep": "amod",
+      "pos": "ADJ"
+    },
+    {
+      "i": 6,
+      "text": "företag",
+      "head": 3,
+      "dep": "obj",
+      "pos": "NOUN"
+    },
+    {
+      "i": 7,
+      "text": "för",
+      "head": 10,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 8,
+      "text": "1",
+      "head": 9,
+      "dep": "nummod",
+      "pos": "NUM"
+    },
+    {
+      "i": 9,
+      "text": "miljard",
+      "head": 10,
+      "dep": "nmod",
+      "pos": "NOUN"
+    },
+    {
+      "i": 10,
+      "text": "kronor",
+      "head": 3,
+      "dep": "obl",
+      "pos": "NOUN"
+    },
+    {
+      "i": 11,
+      "text": ".",
+      "head": 1,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv05": [
+    {
+      "i": 0,
+      "text": "Gå",
+      "head": 0,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 1,
+      "text": "inte",
+      "head": 0,
+      "dep": "advmod",
+      "pos": "PART"
+    },
+    {
+      "i": 2,
+      "text": "till",
+      "head": 3,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 3,
+      "text": "USA",
+      "head": 0,
+      "dep": "obl",
+      "pos": "PROPN"
+    },
+    {
+      "i": 4,
+      "text": "i",
+      "head": 0,
+      "dep": "advmod",
+      "pos": "ADP"
+    },
+    {
+      "i": 5,
+      "text": "dag",
+      "head": 4,
+      "dep": "fixed",
+      "pos": "NOUN"
+    },
+    {
+      "i": 6,
+      "text": "!",
+      "head": 0,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv06": [
+    {
+      "i": 0,
+      "text": "Katten",
+      "head": 1,
+      "dep": "nsubj",
+      "pos": "NOUN"
+    },
+    {
+      "i": 1,
+      "text": "satt",
+      "head": 1,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 2,
+      "text": "på",
+      "head": 3,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 3,
+      "text": "mattan",
+      "head": 1,
+      "dep": "obl",
+      "pos": "NOUN"
+    },
+    {
+      "i": 4,
+      "text": ".",
+      "head": 1,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv07": [
+    {
+      "i": 0,
+      "text": "Anna",
+      "head": 1,
+      "dep": "nsubj",
+      "pos": "PROPN"
+    },
+    {
+      "i": 1,
+      "text": "sprang",
+      "head": 1,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 2,
+      "text": "snabbare",
+      "head": 1,
+      "dep": "advmod",
+      "pos": "ADV"
+    },
+    {
+      "i": 3,
+      "text": "än",
+      "head": 4,
+      "dep": "case",
+      "pos": "SCONJ"
+    },
+    {
+      "i": 4,
+      "text": "Erik",
+      "head": 5,
+      "dep": "nsubj",
+      "pos": "PROPN"
+    },
+    {
+      "i": 5,
+      "text": "gjorde",
+      "head": 1,
+      "dep": "advcl",
+      "pos": "VERB"
+    },
+    {
+      "i": 6,
+      "text": ".",
+      "head": 1,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv08": [
+    {
+      "i": 0,
+      "text": "Barnen",
+      "head": 1,
+      "dep": "nsubj",
+      "pos": "NOUN"
+    },
+    {
+      "i": 1,
+      "text": "läser",
+      "head": 1,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 2,
+      "text": "böcker",
+      "head": 1,
+      "dep": "obj",
+      "pos": "NOUN"
+    },
+    {
+      "i": 3,
+      "text": "på",
+      "head": 4,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 4,
+      "text": "biblioteket",
+      "head": 2,
+      "dep": "nmod",
+      "pos": "NOUN"
+    },
+    {
+      "i": 5,
+      "text": ".",
+      "head": 1,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv09": [
+    {
+      "i": 0,
+      "text": "Han",
+      "head": 1,
+      "dep": "nsubj",
+      "pos": "PRON"
+    },
+    {
+      "i": 1,
+      "text": "bor",
+      "head": 1,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 2,
+      "text": "bl.a.",
+      "head": 1,
+      "dep": "advmod",
+      "pos": "ADV"
+    },
+    {
+      "i": 3,
+      "text": "i",
+      "head": 4,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 4,
+      "text": "Stockholm",
+      "head": 1,
+      "dep": "obl",
+      "pos": "PROPN"
+    },
+    {
+      "i": 5,
+      "text": "och",
+      "head": 6,
+      "dep": "cc",
+      "pos": "CCONJ"
+    },
+    {
+      "i": 6,
+      "text": "arbetar",
+      "head": 1,
+      "dep": "conj",
+      "pos": "VERB"
+    },
+    {
+      "i": 7,
+      "text": "på",
+      "head": 8,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 8,
+      "text": "KTH",
+      "head": 6,
+      "dep": "obl",
+      "pos": "PROPN"
+    },
+    {
+      "i": 9,
+      "text": ".",
+      "head": 1,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ],
+  "sv10": [
+    {
+      "i": 0,
+      "text": "Besök",
+      "head": 0,
+      "dep": "ROOT",
+      "pos": "VERB"
+    },
+    {
+      "i": 1,
+      "text": "https://www.sprakbanken.gu.se/",
+      "head": 0,
+      "dep": "nsubj",
+      "pos": "NOUN"
+    },
+    {
+      "i": 2,
+      "text": "för",
+      "head": 4,
+      "dep": "case",
+      "pos": "ADP"
+    },
+    {
+      "i": 3,
+      "text": "mer",
+      "head": 4,
+      "dep": "amod",
+      "pos": "ADJ"
+    },
+    {
+      "i": 4,
+      "text": "information",
+      "head": 0,
+      "dep": "obl",
+      "pos": "NOUN"
+    },
+    {
+      "i": 5,
+      "text": ".",
+      "head": 0,
+      "dep": "punct",
+      "pos": "PUNCT"
+    }
+  ]
+}

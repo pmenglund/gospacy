@@ -8,7 +8,7 @@ value is a list of {i, text, head, dep, pos} dicts in token order.
 verify the AR re-classifies s07 tokens 3 and 5 correctly once Token.Dep is
 populated (closing KNOWN_DIVERGENCES.md s07 POS gap).
 
-Set GOSPACY_MODEL=en_core_web_md (or en_core_web_lg) for md/lg variants.
+Set GOSPACY_MODEL to any supported English or Swedish sm/md/lg bundle.
 """
 
 from __future__ import annotations
@@ -19,16 +19,19 @@ import sys
 
 import spacy
 
-from common import MODEL_PATH, golden_suffix
+from common import MODEL_PATH, download_target, golden_suffix, pipeline_cases_path
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-CASES = REPO / "testharness" / "pipeline_cases.json"
+CASES = pipeline_cases_path()
 OUT = REPO / "testdata" / "golden" / f"parser_arcs{golden_suffix()}.json"
 
 
 def main() -> int:
     if not MODEL_PATH.exists():
-        print(f"model not present at {MODEL_PATH}; run make download-assets", file=sys.stderr)
+        print(
+            f"model not present at {MODEL_PATH}; run make {download_target()}",
+            file=sys.stderr,
+        )
         return 1
     nlp = spacy.load(str(MODEL_PATH))
     with CASES.open("r", encoding="utf-8") as f:

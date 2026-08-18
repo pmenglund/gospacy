@@ -85,3 +85,21 @@ func TestTokenizer_EmptyAndWhitespaceOnly(t *testing.T) {
 	require.Len(t, toks, 1)
 	require.Equal(t, "   ", toks[0].Orth)
 }
+
+func TestTokenizer_ApplySpecialCasesScansBeyondThreeTokens(t *testing.T) {
+	rules, err := NewRules(RulesInput{Specials: map[string][]SpecialPiece{
+		"abcdef": {{Orth: "abcdef"}},
+	}})
+	require.NoError(t, err)
+	tk := New(rules)
+
+	got := tk.applySpecialCases([]Token{
+		{Orth: "a", Idx: 0},
+		{Orth: "b", Idx: 1},
+		{Orth: "c", Idx: 2},
+		{Orth: "d", Idx: 3},
+		{Orth: "e", Idx: 4},
+		{Orth: "f", Idx: 5},
+	})
+	require.Equal(t, []Token{{Orth: "abcdef", Idx: 0}}, got)
+}

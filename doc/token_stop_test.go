@@ -33,3 +33,14 @@ func TestToken_IsStop_UnresolvableHashFalse(t *testing.T) {
 	tok := Token{Lower: 0xdeadbeef}
 	require.False(t, tok.IsStop(v))
 }
+
+func TestToken_IsStop_SwedishVocabulary(t *testing.T) {
+	v, err := vocab.NewVocabForLanguage("sv")
+	require.NoError(t, err)
+	for _, word := range []string{"och", "också", "över", "åtta"} {
+		lex := v.Get(word)
+		require.Truef(t, (Token{Lower: lex.Lower}).IsStop(v), "expected %q to be a Swedish stop word", word)
+	}
+	lex := v.Get("skärgård")
+	require.False(t, (Token{Lower: lex.Lower}).IsStop(v))
+}

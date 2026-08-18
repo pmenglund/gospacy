@@ -113,3 +113,25 @@ func TestLikeNum(t *testing.T) {
 		}
 	}
 }
+
+func TestLikeNumSV(t *testing.T) {
+	cases := []struct {
+		in   string
+		want bool
+	}{
+		{"42", true},
+		{"-1.000", true},
+		{"3/4", true},
+		{"två", true},
+		{"ÅTTA", true},
+		{"kvadriljon", true},
+		{"first", false},
+		{"21st", false},
+		{"svenska", false},
+	}
+	for _, tc := range cases {
+		if got := LikeNumSV(tc.in); got != tc.want {
+			t.Errorf("LikeNumSV(%q) = %v, want %v", tc.in, got, tc.want)
+		}
+	}
+}

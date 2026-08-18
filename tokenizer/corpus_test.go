@@ -10,23 +10,35 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/bioshock/gospacy/v3/lang/en"
+	"github.com/bioshock/gospacy/v3/lang/sv"
 	"github.com/bioshock/gospacy/v3/tokenizer"
 )
 
 func TestTokenizer_TenKCorpus(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping 10k corpus diff in -short mode")
-	}
 	rules, err := en.MakeRules()
 	require.NoError(t, err)
+	testTokenizerCorpus(t, rules, "tokens-tokenizer-10k.json", "English")
+}
+
+func TestTokenizer_SwedishCorpus(t *testing.T) {
+	rules, err := sv.MakeRules()
+	require.NoError(t, err)
+	testTokenizerCorpus(t, rules, "tokens-sv-tokenizer-10k.json", "Swedish")
+}
+
+func testTokenizerCorpus(t *testing.T, rules *tokenizer.Rules, goldenName, language string) {
+	t.Helper()
+	if testing.Short() {
+		t.Skip("skipping tokenizer corpus diff in -short mode")
+	}
 	tk := tokenizer.New(rules)
 
 	_, file, _, _ := runtime.Caller(0)
 	root := filepath.Join(filepath.Dir(file), "..")
-	path := filepath.Join(root, "testdata", "golden", "tokens-tokenizer-10k.json")
+	path := filepath.Join(root, "testdata", "golden", goldenName)
 	data, err := os.ReadFile(path)
 	if err != nil {
-		t.Skipf("10k golden missing: %v (run `make diff-test`)", err)
+		t.Skipf("%s corpus golden missing: %v", language, err)
 	}
 
 	// Schema: {"corpus": ..., "sentences": [{"text": ..., "tokens": [{"orth": ..., "idx": ..., "ws": ...}]}]}
@@ -67,8 +79,8 @@ func TestTokenizer_TenKCorpus(t *testing.T) {
 	}
 
 	agreement := 1.0 - float64(disagreeingSentences)/float64(totalSentences)
-	t.Logf("tokenizer corpus: %d/%d sentences agree (%.4f%%)",
-		totalSentences-disagreeingSentences, totalSentences, agreement*100)
+	t.Logf("%s tokenizer corpus: %d/%d sentences agree (%.4f%%)",
+		language, totalSentences-disagreeingSentences, totalSentences, agreement*100)
 	if disagreeingSentences > 0 {
 		t.Logf("first %d disagreeing texts:", len(firstFailures))
 		for _, s := range firstFailures {
@@ -76,5 +88,5 @@ func TestTokenizer_TenKCorpus(t *testing.T) {
 		}
 	}
 	require.GreaterOrEqualf(t, agreement, 0.9999,
-		"tokenizer agreement %.4f%% below 99.99%% target", agreement*100)
+		"%s tokenizer agreement %.4f%% below 99.99%% target", language, agreement*100)
 }

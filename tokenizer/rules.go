@@ -38,17 +38,23 @@ type RulesInput struct {
 
 // Rules holds the compiled patterns. Build once, reuse.
 type Rules struct {
-	prefixes []*regexp2.Regexp
-	suffixes []*regexp2.Regexp
-	infixes  []*regexp2.Regexp
-	tokenRe  *regexp2.Regexp
-	urlRe    *regexp2.Regexp
-	specials map[string][]SpecialPiece
+	prefixes        []*regexp2.Regexp
+	suffixes        []*regexp2.Regexp
+	infixes         []*regexp2.Regexp
+	tokenRe         *regexp2.Regexp
+	urlRe           *regexp2.Regexp
+	specials        map[string][]SpecialPiece
+	maxSpecialRunes int
 }
 
 // NewRules compiles every pattern in in and returns the immutable Rules.
 func NewRules(in RulesInput) (*Rules, error) {
 	r := &Rules{specials: in.Specials}
+	for key := range in.Specials {
+		if n := len([]rune(key)); n > r.maxSpecialRunes {
+			r.maxSpecialRunes = n
+		}
+	}
 	for i, p := range in.Prefixes {
 		re, err := regexp2.Compile(p, 0)
 		if err != nil {

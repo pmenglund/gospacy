@@ -19,7 +19,8 @@ Companion to `docs/superpowers/specs/2026-05-17-gospacy-revised-plan-design.md` 
 | 5. Parser | ✅ Complete | 2026-05-19 | 2026-05-19 | greedy ArcEager; UAS/DEP 100% on 8 fixtures |
 | 6. v0.1 release | ✅ Complete | 2026-05-19 | 2026-05-19 | README rewrite, LICENSE, NOT_YET_PORTED, godoc audit, examples, v3.8.14-port.0 tag |
 | 7. Coverage expansion (helpers + perf + md/lg + NER) | ✅ Complete | 2026-05-21 | 2026-05-21 | Blocks A+B+C+D; v3.8.14-port.2 tagged; NER strict 100%, md/lg strict 100% |
-| 8. Sustained maintenance | ⬜ Not started | – | – | ongoing once v0.1 ships |
+| 8. Swedish inference support | 🟡 In progress | 2026-08-17 | – | official sv sm/md/lg 3.8.0 bundles |
+| 9. Sustained maintenance | ⬜ Not started | – | – | ongoing once v0.1 ships |
 
 Legend: ⬜ not started · 🟡 in progress · ✅ complete · 🔴 blocked
 
@@ -339,7 +340,35 @@ NER. Tagged `v3.8.14-port.2` at end of Block D.
 
 ---
 
-## Phase 8 — Sustained maintenance (ongoing)
+## Phase 8 — Swedish inference support
+
+- [x] Swedish tokenizer exceptions, punctuation, stop words, `LIKE_NUM`, and
+  noun chunks
+- [x] Language-aware vocabulary construction, matching, cloning, and bundle
+  selection
+- [x] Morphologizer and trainable edit-tree lemmatizer inference
+- [x] Configured pipeline ordering with shared tok2vec listener output
+- [x] Floret subword-vector inference for Swedish md/lg
+- [x] Checksum-pinned `sv_core_news_{sm,md,lg}` 3.8.0 asset downloads
+- [x] Collision-free `_sv`, `_sv_md`, `_sv_lg` fixtures and CI model matrix
+- [x] CC BY-SA 4.0 model and derived-fixture attribution
+- [x] Exact sm/md/lg Python parity and 99.99% Swedish tokenizer agreement
+- [x] Full Go test, race, build, lint, and acceptance-example gates
+
+**Exit criteria**: All active official Swedish components load; only disabled
+`senter` is skipped; exact Python parity holds for token text/offsets and every
+annotated field; English sm/md/lg regressions remain unchanged.
+
+**Notes**:
+- 2026-08-17: Complete runtime, harness, downloads, CI matrix, fixed Swedish
+  corpus, and license documentation added. Exact parity passed for all 30
+  fixed model cases (10 each for sm/md/lg); Talbanken tokenizer agreement was
+  6026/6026 sentences (100%). Full test, race, build, lint, diff, and
+  acceptance-example gates passed.
+
+---
+
+## Phase 9 — Sustained maintenance (ongoing)
 
 - [ ] Quarterly upstream sync calendar reminder set (Q3 2026, Q4 2026, etc.)
 - [ ] `docs/upstream-syncs/` directory created with first sync doc template

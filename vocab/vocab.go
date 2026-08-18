@@ -1,5 +1,12 @@
 package vocab
 
+import (
+	"fmt"
+	"strings"
+
+	"github.com/bioshock/gospacy/v3/internal/lexflags"
+)
+
 // Vocab owns the StringStore and caches one Lexeme per orth hash. Mirrors
 // spacy.Vocab — the container shared across every Doc/Token in a pipeline.
 //
@@ -9,17 +16,34 @@ package vocab
 // that need parallelism must hold one *Vocab per goroutine; for the
 // pipeline-level constraint see bundle.Bundle.Pipe's godoc.
 type Vocab struct {
-	strings *StringStore
-	lexemes map[uint64]*Lexeme
-	vectors *Vectors
+	language string
+	strings  *StringStore
+	lexemes  map[uint64]*Lexeme
+	vectors  *Vectors
 }
 
-// NewVocab returns an empty Vocab.
+// NewVocab returns an empty English Vocab. It is equivalent to a successful
+// NewVocabForLanguage("en") call and preserves the original constructor's
+// signature for existing callers.
 func NewVocab() *Vocab {
-	return &Vocab{
-		strings: NewStringStore(),
-		lexemes: make(map[uint64]*Lexeme),
+	v, _ := NewVocabForLanguage("en")
+	return v
+}
+
+// NewVocabForLanguage returns an empty Vocab configured with the lexical
+// attributes and stop-word list for lang. Only languages with complete
+// runtime support are accepted.
+func NewVocabForLanguage(lang string) (*Vocab, error) {
+	switch lang {
+	case "en", "sv":
+	default:
+		return nil, fmt.Errorf("vocab.NewVocabForLanguage: unsupported language %q", lang)
 	}
+	return &Vocab{
+		language: lang,
+		strings:  NewStringStore(),
+		lexemes:  make(map[uint64]*Lexeme),
+	}, nil
 }
 
 // Clone returns a deep copy of the Vocab for a parallel-worker handoff. The
@@ -34,14 +58,61 @@ func NewVocab() *Vocab {
 // concurrently with Get on the source Vocab.
 func (v *Vocab) Clone() *Vocab {
 	dst := &Vocab{
-		strings: v.strings.Clone(),
-		lexemes: make(map[uint64]*Lexeme, len(v.lexemes)),
-		vectors: v.vectors,
+		language: v.language,
+		strings:  v.strings.Clone(),
+		lexemes:  make(map[uint64]*Lexeme, len(v.lexemes)),
+		vectors:  v.vectors,
 	}
 	for k, lex := range v.lexemes {
-		dst.lexemes[k] = lex
+		if lex == nil {
+			dst.lexemes[k] = nil
+			continue
+		}
+		lexemeCopy := *lex
+		dst.lexemes[k] = &lexemeCopy
 	}
 	return dst
+}
+
+// Language returns the ISO language code used for lexical attributes.
+func (v *Vocab) Language() string {
+	if v == nil {
+		return ""
+	}
+	return v.language
+}
+
+// IsStop reports whether text is a stop word in the Vocab's language.
+// Matching is Unicode case-insensitive through strings.ToLower.
+func (v *Vocab) IsStop(text string) bool {
+	if v == nil {
+		return false
+	}
+	lower := strings.ToLower(text)
+	switch v.language {
+	case "en":
+		return IsStopEN(lower)
+	case "sv":
+		return IsStopSV(lower)
+	default:
+		return false
+	}
+}
+
+// LikeNum reports whether text has the language-specific LIKE_NUM lexical
+// attribute.
+func (v *Vocab) LikeNum(text string) bool {
+	if v == nil {
+		return false
+	}
+	switch v.language {
+	case "en":
+		return lexflags.LikeNum(text)
+	case "sv":
+		return lexflags.LikeNumSV(text)
+	default:
+		return false
+	}
 }
 
 // StringStore returns the underlying StringStore.
@@ -68,7 +139,7 @@ func (v *Vocab) Get(str string) *Lexeme {
 	if lex, ok := v.lexemes[h]; ok {
 		return lex
 	}
-	lex := NewLexeme(v.strings, str)
+	lex := newLexeme(v.strings, str, v.LikeNum(str))
 	v.lexemes[h] = lex
 	return lex
 }

@@ -8,7 +8,10 @@
 // in spacy/lang/lex_attrs.py.
 package lexflags
 
-import "unicode"
+import (
+	"strings"
+	"unicode"
+)
 
 // IsAlpha reports whether every rune in s is a unicode letter, and s
 // is non-empty. Mirrors Token.is_alpha.
@@ -89,6 +92,47 @@ var ordinalWords = map[string]struct{}{
 	"gajillionth": {}, "bazillionth": {},
 }
 
+// svNumWords is spacy/lang/sv/lex_attrs.py:_num_words at the pinned upstream
+// commit. Swedish has no separate ordinal-word or numeric-suffix branch.
+var svNumWords = map[string]struct{}{
+	"noll":       {},
+	"en":         {},
+	"ett":        {},
+	"två":        {},
+	"tre":        {},
+	"fyra":       {},
+	"fem":        {},
+	"sex":        {},
+	"sju":        {},
+	"åtta":       {},
+	"nio":        {},
+	"tio":        {},
+	"elva":       {},
+	"tolv":       {},
+	"tretton":    {},
+	"fjorton":    {},
+	"femton":     {},
+	"sexton":     {},
+	"sjutton":    {},
+	"arton":      {},
+	"nitton":     {},
+	"tjugo":      {},
+	"trettio":    {},
+	"fyrtio":     {},
+	"femtio":     {},
+	"sextio":     {},
+	"sjuttio":    {},
+	"åttio":      {},
+	"nittio":     {},
+	"hundra":     {},
+	"tusen":      {},
+	"miljon":     {},
+	"miljard":    {},
+	"biljon":     {},
+	"biljard":    {},
+	"kvadriljon": {},
+}
+
 // LikeNum mirrors spacy/lang/en/lex_attrs.py:like_num exactly. True
 // for digit strings (with optional leading sign and stripped commas /
 // periods), simple fractions ("3/4"), cardinal number words, ordinal
@@ -136,6 +180,42 @@ func LikeNum(text string) bool {
 		}
 	}
 	return false
+}
+
+// LikeNumSV mirrors spacy/lang/sv/lex_attrs.py:like_num. It accepts signed
+// and punctuated digit strings, simple fractions, and Swedish cardinal number
+// words.
+func LikeNumSV(text string) bool {
+	if text == "" {
+		return false
+	}
+	if r := []rune(text)[0]; r == '+' || r == '-' || r == '±' || r == '~' {
+		text = string([]rune(text)[1:])
+	}
+	text = stripCommasAndPeriods(text)
+	if isAllUnicodeDigits(text) {
+		return true
+	}
+	if strings.Count(text, "/") == 1 {
+		parts := strings.SplitN(text, "/", 2)
+		if isAllUnicodeDigits(parts[0]) && isAllUnicodeDigits(parts[1]) {
+			return true
+		}
+	}
+	_, ok := svNumWords[strings.ToLower(text)]
+	return ok
+}
+
+func isAllUnicodeDigits(text string) bool {
+	if text == "" {
+		return false
+	}
+	for _, r := range text {
+		if !unicode.IsDigit(r) {
+			return false
+		}
+	}
+	return true
 }
 
 // isAllDigits — true if s is non-empty and every byte is ASCII 0-9.

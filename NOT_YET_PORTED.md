@@ -6,10 +6,10 @@ it is added, and the rationale for deferring. If you need one of these, open an
 issue with your use case — see OVERVIEW.md §6 (anchor users) and §10 (out of
 scope).
 
-Phase 7 (v3.8.14-port.2) adds **NER** to the supported pipeline. The supported
-shape is now: tokenizer → tagger → parser → attribute_ruler → lemmatizer →
-ner. CPU, inference, English, en_core_web_{sm,md,lg}. Everything below is
-explicitly outside that line.
+gospacy supports CPU inference for official spaCy 3.8.0 English
+`en_core_web_{sm,md,lg}` and Swedish `sv_core_news_{sm,md,lg}` bundles. Known
+components execute in configured `nlp.pipeline` order. The features below are
+not supported.
 
 ---
 
@@ -50,7 +50,7 @@ explicitly outside that line.
 
 - **What:** `spacy.pipeline.entity_linker.EntityLinker` — disambiguate entities
   against a KB.
-- **Status:** Not ported. Not in `en_core_web_sm`'s pipeline.
+- **Status:** Not ported. Not in the supported official bundles' pipelines.
 - **Where it would live:** `pipeline/entitylinker.go` (post-NER).
 - **Rationale:** Downstream of NER; ports after NER does, if at all.
 
@@ -58,7 +58,7 @@ explicitly outside that line.
 
 - **What:** `spacy.pipeline.senter.SentenceRecognizer` — neural sentence-boundary
   predictor.
-- **Status:** Listed in `en_core_web_sm`'s `config.cfg` pipeline but in
+- **Status:** Listed in the official English and Swedish configs but in
   `nlp.disabled`. gospacy honours `nlp.disabled` and leaves `senter` un-wired.
 - **Where it would live:** `pipeline/senter.go` (mirrors `pipeline/tagger.go`'s
   structure — a thin softmax over tok2vec).
@@ -135,20 +135,20 @@ explicitly outside that line.
 
 ## Languages
 
-### Languages other than English
+### Languages other than English and Swedish
 
 - **What:** German, French, Spanish, Chinese, etc. — every `spacy.lang.<X>`
-  module except `lang/en/`.
-- **Status:** Not ported. `bundle.FromDisk` returns an error
-  (`FromDisk: only nlp.lang=en supported in v1, got %q`) when a non-English
-  bundle is loaded.
+  module except `lang/en/` and `lang/sv/`.
+- **Status:** Not ported. `bundle.FromDisk` returns an explicit unsupported
+  language error for language codes other than `en` and `sv`.
 - **Where it would live:** `lang/<X>/` (mirroring `lang/en/`'s shape:
   `punctuation.go`, `exceptions_gen.go`, `tokenizer_rules.go`) and
   `pipeline/lang/<X>/` (for `IsBaseForm`-style hooks). The `internal/cmd/
   genexceptions` tool generalises with a `--lang` flag.
 - **Rationale:** OVERVIEW §10 row 3: "All languages. English first. Others by
-  community contribution." Each language is ~3-5 days of work + a differential
-  test corpus.
+  community contribution." Swedish is the first additional language; each
+  further language still needs tokenizer/vocabulary semantics, component
+  coverage, and a differential corpus.
 
 ---
 
@@ -191,8 +191,8 @@ explicitly outside that line.
 
 - **What:** `nlp.add_pipe("my_component", ...)` for user-registered Python
   components.
-- **Status:** Not supported. `Bundle.Pipe` runs the known sequence (tokenize →
-  tagger → parser → attribute_ruler → lemmatizer) only.
+- **Status:** Not supported. `Bundle.Pipe` follows configured `nlp.pipeline`
+  order for known built-in components only.
 - **Where it would live:** A `bundle.Bundle.AddPipe(name string, fn func(*Doc) error)`
   method plus a stable iteration order.
 - **Rationale:** Defer until a user asks. The shape of the right API depends

@@ -55,3 +55,22 @@ func TestHash3X86_128_Uint64_AgainstPython(t *testing.T) {
 		require.Equalf(t, c.Value, got, "key=%d seed=%d", c.Key, c.Seed)
 	}
 }
+
+func TestHash3X64_128_AgainstFloret(t *testing.T) {
+	seed := uint32(2166136261)
+	tests := []struct {
+		key  string
+		want [2]uint32
+	}{
+		{"<svenska>", [2]uint32{2362428617, 2546340078}},
+		{"<å>", [2]uint32{4260247533, 969939083}},
+		{"<😊>", [2]uint32{1863587172, 1734979337}},
+		{"<ab>", [2]uint32{3044746486, 2353617422}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.key, func(t *testing.T) {
+			got := Hash3X64_128([]byte(tt.key), seed)
+			require.Equal(t, tt.want, [2]uint32{got[0], got[1]})
+		})
+	}
+}

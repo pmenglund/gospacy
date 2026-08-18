@@ -4,8 +4,9 @@
 //     Bundle.Pipe,
 //   - per-pipe status footer (loaded / skipped — and why).
 //
-// Pipeline run: tokenize → tagger → parser → attribute_ruler → lemmatizer.
-// NER and senter remain Skipped — see NOT_YET_PORTED.md.
+// Components run in configured nlp.pipeline order. Components listed in
+// nlp.disabled (normally senter for the official English and Swedish bundles)
+// are reported as skipped.
 //
 // Usage:
 //

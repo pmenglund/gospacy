@@ -8,34 +8,29 @@ testdata/golden/static_vectors{suffix}.json with:
   - "nO": projection output width (96 for md/lg)
   - "nM": vector-table column dim (300 for md/lg)
   - "W":  the StaticVectors layer's `W` param flattened row-major (length nO*nM)
-  - "samples": [{ "key": str, "row": int, "out": [float32]*nO }, ...]
+  - "samples": [{ "key": str, "row": int|null, "out": [float32]*nO }, ...]
 
-The sample words are deterministic English tokens with high coverage probability
-in md/lg's vector table. Each `out` is computed via spacy's exact gemm path so
-the Go side can assert byte-for-byte parity (well, within float32 1e-6).
+The sample words are deterministic language-specific tokens with high coverage
+probability in md/lg's vector table. Each `out` uses an explicit scalar
+float32 projection so regeneration is byte-stable across BLAS implementations;
+the Go side compares it within the documented float32 tolerance.
 """
 
 import json
+import struct
 import sys
-from pathlib import Path
 
 import numpy as np
 import spacy
 
-# Inline import so this script doesn't depend on common.py's load_nlp (which
-# would error if MODEL_PATH points at sm). Replicate the env-var logic locally.
-import os
-
-REPO = Path(__file__).resolve().parent.parent
-MODEL_NAME = os.environ.get("GOSPACY_MODEL", "en_core_web_sm")
-MODEL_PATH = REPO / "testdata" / "models" / MODEL_NAME
-GOLDEN = REPO / "testdata" / "golden"
-
-
-def golden_suffix() -> str:
-    if MODEL_NAME == "en_core_web_sm":
-        return ""
-    return "_" + MODEL_NAME.split("_")[-1]
+from common import (
+    GOLDEN,
+    MODEL_NAME,
+    MODEL_PATH,
+    download_target,
+    golden_suffix,
+    model_language,
+)
 
 
 def find_static_vectors_node(model):
@@ -45,12 +40,32 @@ def find_static_vectors_node(model):
     return None
 
 
+def f32(value: float) -> float:
+    """Round one operation to IEEE-754 float32, independent of host BLAS."""
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def project_scalar_f32(vector, weights):
+    """Compute vector @ weights.T with explicit float32 operation rounding."""
+    output = []
+    for weight_row in weights:
+        assert len(vector) == len(weight_row)
+        total = 0.0
+        for value, weight in zip(vector, weight_row):
+            total = f32(total + f32(float(value) * float(weight)))
+        output.append(total)
+    return np.asarray(output, dtype=np.float32)
+
+
 def main():
-    if MODEL_NAME == "en_core_web_sm":
-        print("en_core_web_sm has no StaticVectors arm; skip", file=sys.stderr)
+    if MODEL_NAME.endswith("_sm"):
+        print(f"{MODEL_NAME} has no StaticVectors arm; skip", file=sys.stderr)
         sys.exit(0)
     if not MODEL_PATH.exists():
-        print(f"missing model: {MODEL_PATH}; run `make download-assets`", file=sys.stderr)
+        print(
+            f"missing model: {MODEL_PATH}; run `make {download_target()}`",
+            file=sys.stderr,
+        )
         sys.exit(1)
     nlp = spacy.load(str(MODEL_PATH))
     sv = find_static_vectors_node(nlp.get_pipe("tok2vec").model)
@@ -64,41 +79,51 @@ def main():
 
     vocab = nlp.vocab
     vectors = vocab.vectors
-    # Sample words: high-coverage English tokens for parity testing. Include
-    # a clearly-OOV item to verify the -1 → zero-row contract.
-    sample_words = [
-        "apple", "the", "Google", "company", "running", "United",
-        "Kingdom", "billion", "buying", "looking", "asdfghjklqwerty1234",
-    ]
+    # The last item verifies default-mode OOV behavior. In floret mode it is
+    # deliberately still non-zero: every non-empty string has a subword vector.
+    if model_language() == "sv":
+        sample_words = [
+            "svenska", "och", "Stockholm", "företag", "springer", "Sverige",
+            "miljard", "köpa", "språk", "över", "asdfghjklqwerty1234",
+        ]
+    else:
+        sample_words = [
+            "apple", "the", "Google", "company", "running", "United",
+            "Kingdom", "billion", "buying", "looking", "asdfghjklqwerty1234",
+        ]
     samples = []
     for w in sample_words:
         key = vocab.strings.add(w)
-        rows = vectors.find(keys=np.array([key], dtype=np.uint64))
-        row = int(rows[0])
-        if row < 0:
-            out = np.zeros(nO, dtype=np.float32)
+        keys = np.array([key], dtype=np.uint64)
+        if vectors.mode == "floret":
+            row = None
+            V = vectors.get_batch(keys)
+            vec = V[0].astype(np.float32)
         else:
-            V = vectors.data[row : row + 1]  # (1, nM)
-            out = (V @ W.T).flatten().astype(np.float32)
+            rows = vectors.find(keys=keys)
+            row = int(rows[0])
+            if row < 0:
+                vec = None
+            else:
+                V = vectors.data[row : row + 1]  # (1, nM)
+                vec = V[0].astype(np.float32)
+        out = (
+            np.zeros(nO, dtype=np.float32)
+            if vec is None
+            else project_scalar_f32(vec, W)
+        )
         samples.append(
             {
                 "key": w,
                 "key_hash": int(key),
                 "row": row,
+                "vec": None if vec is None else vec.tolist(),
                 "out": out.tolist(),
             }
         )
 
-    # Per-sample golden — includes the resolved row vector AND the expected
-    # gemm output, so the Go parity test can pin both the lookup step and the
-    # projection step independently.
-    for s in samples:
-        if s["row"] >= 0:
-            s["vec"] = vectors.data[s["row"]].astype(np.float32).tolist()
-        else:
-            s["vec"] = None
-
     payload = {
+        "mode": vectors.mode,
         "nO": int(nO),
         "nM": int(nM),
         # W is written as a separate file (static_vectors_W{suffix}.bin) so

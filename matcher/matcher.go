@@ -357,7 +357,7 @@ func testSpec(d *doc.Doc, ss *vocab.StringStore, tok *doc.Token, spec *TokenSpec
 		}
 	}
 	if spec.LikeNum != 0 {
-		got := lexflags.LikeNum(tok.Text)
+		got := d.Vocab != nil && d.Vocab.LikeNum(tok.Text)
 		if (spec.LikeNum == 1) != got {
 			return false
 		}

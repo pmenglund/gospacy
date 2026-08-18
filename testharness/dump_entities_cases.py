@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Dump per-token EntIOB + EntType for the shared pipeline cases.
 
-Output: testdata/golden/entities_cases{_md,_lg}.json — keyed by case id, each
+Output: testdata/golden/entities_cases{suffix}.json — keyed by case id, each
 value is a list of {text, ent_iob, ent_type} dicts in token order.
 
 ent_iob is the IOB letter ("B", "I", "O"); at inference, spaCy collapses
 its internal L codes to "I" via Doc.set_ents, so we record the same.
 ent_type is the label string (e.g. "PERSON", "ORG"; empty for OUT tokens).
 
-Honours GOSPACY_MODEL (defaults to en_core_web_sm). md/lg suffixes match
-common.py's golden_suffix().
+Honours GOSPACY_MODEL (defaults to en_core_web_sm). The suffix comes from
+common.py's collision-free English/Swedish model mapping.
 """
 
 from __future__ import annotations
@@ -18,10 +18,10 @@ import json
 import pathlib
 import sys
 
-from common import GOLDEN, MODEL_NAME, golden_suffix, load_nlp
+from common import GOLDEN, MODEL_NAME, golden_suffix, load_nlp, pipeline_cases_path
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-CASES = REPO / "testharness" / "pipeline_cases.json"
+CASES = pipeline_cases_path()
 OUT = GOLDEN / f"entities_cases{golden_suffix()}.json"
 
 

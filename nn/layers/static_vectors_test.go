@@ -1,12 +1,60 @@
 package layers
 
 import (
+	"math"
 	"testing"
 
 	"github.com/bioshock/gospacy/v3/nn"
 	"github.com/bioshock/gospacy/v3/nn/backend/gonum"
 	"github.com/stretchr/testify/require"
 )
+
+func TestStaticVectorsRejectsUnsafeDimensions(t *testing.T) {
+	ops := gonum.New()
+	tests := []struct {
+		name string
+		m    *nn.Model
+		rows []int32
+		want string
+	}{
+		{
+			name: "overflowing dimensions",
+			m:    StaticVectors(ops, math.MaxInt/2, 300),
+			rows: []int32{-1},
+			want: "nO must be",
+		},
+		{
+			name: "negative dimension",
+			m:    StaticVectors(ops, -1, 300),
+			rows: []int32{-1},
+			want: "nO must be",
+		},
+		{
+			name: "overflowing fallback table",
+			m: func() *nn.Model {
+				m := StaticVectors(ops, 1, 2)
+				m.Attrs["nV"] = math.MaxInt
+				return m
+			}(),
+			rows: []int32{-1},
+			want: "nV*nM dimensions",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := tt.m.Predict(nn.Ints1d{Data: tt.rows})
+			require.ErrorContains(t, err, tt.want)
+		})
+	}
+
+	m := StaticVectors(ops, maxStaticVectorDimension, 1)
+	m.Params["W"] = make([]float32, maxStaticVectorDimension)
+	m.Attrs["vectors"] = []float32{1}
+	m.Attrs["nV"] = 1
+	rows := make([]int32, maxStaticVectorWorkElements/maxStaticVectorDimension+1)
+	_, err := m.Predict(nn.Ints1d{Data: rows})
+	require.ErrorContains(t, err, "rows*nO")
+}
 
 // TestStaticVectors_Forward verifies the lookup-then-affine flow with a tiny
 // hand-rolled W and vectors table. Covers the rebuilt nO/nM contract (Phase 7

@@ -21,9 +21,10 @@ import (
 // listener's upstream chain itself) so that Bundle.Pipe can compute the
 // tok2vec forward once and feed it to both Tagger and Parser.
 type Tagger struct {
-	model  *nn.Model
-	labels []string
-	src    BundleSource
+	model      *nn.Model
+	classifier *classifier
+	labels     []string
+	src        BundleSource
 }
 
 // NewTagger constructs a Tagger from a loaded bundle. Requires:
@@ -56,7 +57,14 @@ func NewTagger(b BundleSource) (*Tagger, error) {
 	for _, lbl := range taggerCfg.Labels {
 		b.BundleVocab().StringStore().Add(lbl)
 	}
-	return &Tagger{model: model, labels: taggerCfg.Labels, src: b}, nil
+	classifier, err := newClassifier("Tagger.Apply", model)
+	if err != nil {
+		return nil, fmt.Errorf("Tagger: %w", err)
+	}
+	if nO := classifier.outputDim(); nO != 0 && nO != len(taggerCfg.Labels) {
+		return nil, fmt.Errorf("Tagger: model output dimension %d != labels %d", nO, len(taggerCfg.Labels))
+	}
+	return &Tagger{model: model, classifier: classifier, labels: taggerCfg.Labels, src: b}, nil
 }
 
 // NewTaggerFromModel constructs a Tagger directly from a hand-built model and
@@ -68,7 +76,8 @@ func NewTaggerFromModel(model *nn.Model, labels []string, b BundleSource) *Tagge
 			b.BundleVocab().StringStore().Add(lbl)
 		}
 	}
-	return &Tagger{model: model, labels: labels, src: b}
+	classifier, _ := newClassifier("Tagger.Apply", model)
+	return &Tagger{model: model, classifier: classifier, labels: labels, src: b}
 }
 
 // Apply runs the tagger over a single Doc using a pre-computed tok2vec
@@ -80,52 +89,23 @@ func NewTaggerFromModel(model *nn.Model, labels []string, b BundleSource) *Tagge
 // the 4-node tree built by buildTaggerV2) wrapped as a single Ragged
 // sequence, then argmax per row → labels[i] → token.Tag.
 func (t *Tagger) Apply(d *doc.Doc, tok2vecOutput nn.Floats2d) error {
+	if d == nil {
+		return fmt.Errorf("Tagger.Apply: nil doc")
+	}
 	if d.NumTokens() == 0 {
 		return nil
 	}
-	if tok2vecOutput.Rows != d.NumTokens() {
-		return fmt.Errorf("Tagger.Apply: tok2vec rows %d != tokens %d",
-			tok2vecOutput.Rows, d.NumTokens())
+	if t.classifier == nil {
+		return fmt.Errorf("Tagger.Apply: classifier is not initialized")
 	}
-	if len(t.model.Layers) < 2 {
-		return fmt.Errorf("Tagger.Apply: model has %d sub-layers, expected >= 2 (Chain(listener, with_array(softmax)))",
-			len(t.model.Layers))
-	}
-	// model.Layers[0] is the tok2vec listener (no params, passthrough).
-	// model.Layers[1] is `with_array(softmax)` — the layer we run here.
-	withArray := t.model.Layers[1]
-	ragged := nn.Ragged{
-		Data:    tok2vecOutput.Data,
-		Lengths: []int32{int32(d.NumTokens())},
-		Cols:    tok2vecOutput.Cols,
-	}
-	raw, err := withArray.Predict(ragged)
+	scores, err := t.classifier.scores(d, tok2vecOutput, len(t.labels))
 	if err != nil {
-		return fmt.Errorf("Tagger.Apply: predict: %w", err)
-	}
-	scores, ok := raw.(nn.Ragged)
-	if !ok {
-		return fmt.Errorf("Tagger.Apply: predict returned %T, want Ragged", raw)
-	}
-	totalRows := 0
-	for _, l := range scores.Lengths {
-		totalRows += int(l)
-	}
-	if totalRows != d.NumTokens() {
-		return fmt.Errorf("Tagger.Apply: scores rows %d != tokens %d", totalRows, d.NumTokens())
-	}
-	if scores.Cols != len(t.labels) {
-		return fmt.Errorf("Tagger.Apply: scores cols %d != labels %d", scores.Cols, len(t.labels))
+		return err
 	}
 	ss := d.Vocab.StringStore()
 	for i := 0; i < d.NumTokens(); i++ {
 		row := scores.Data[i*scores.Cols : (i+1)*scores.Cols]
-		best := 0
-		for j := 1; j < len(row); j++ {
-			if row[j] > row[best] {
-				best = j
-			}
-		}
+		best := argmax(row)
 		d.Tokens[i].Tag = ss.Add(t.labels[best])
 	}
 	return nil

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import spacy
 
-from common import CORPORA, GOLDEN, iter_corpus_lines, load_nlp, write_json
+from common import CORPORA, GOLDEN, MODEL_NAME, iter_corpus_lines, load_nlp, write_json
 
 
 def dump(corpus_name: str) -> int:
@@ -23,7 +23,7 @@ def dump(corpus_name: str) -> int:
     out = {
         "corpus": corpus_name,
         "spacy_version": spacy.__version__,
-        "model": "en_core_web_sm",
+        "model": MODEL_NAME,
         "sentences": [],
     }
     for text in iter_corpus_lines(corpus):
